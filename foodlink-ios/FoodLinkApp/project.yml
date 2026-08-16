@@ -23,6 +23,10 @@ targets:
         product: FirebaseCore
       - package: Firebase
         product: FirebaseAnalytics
+      - package: Firebase
+        product: FirebaseFirestore
+      - package: Firebase
+        product: FirebaseDatabase
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.foodlink.app

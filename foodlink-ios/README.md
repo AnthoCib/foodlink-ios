@@ -77,6 +77,22 @@ macOS runner
 
 El resultado se consulta en la pestaña Actions del repositorio.
 
+## Firebase opcional: Firestore y Realtime Database
+
+El modo oficial continúa siendo `MOCK`. La infraestructura Firebase queda
+aislada en `FoodLinkApp/App/ServiciosIOS/` y no reemplaza los repositorios mock.
+
+Firestore usa las colecciones `demo_publicaciones` y `demo_solicitudes` para
+una futura demostración de publicación, solicitud y cambio de estado. Realtime
+Database usa `demo_actividad/{usuarioId}` únicamente para actividad efímera:
+`online`, `rol`, `ultimaAccion` y `fecha`.
+
+Para habilitarlo en una Mac: registra `com.foodlink.app` en Firebase Console,
+descarga `GoogleService-Info.plist`, agrégalo al target `FoodLinkApp`, habilita
+Cloud Firestore y Realtime Database, y configura reglas autenticadas y
+restringidas. No uses reglas abiertas como configuración definitiva ni
+versiones secretos en Git. Sin el plist, la app continúa funcionando en MOCK.
+
 1. Splash
 2. Onboarding
 3. Inicio de sesión

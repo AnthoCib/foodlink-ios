@@ -15,6 +15,8 @@
 		9C2FD2F17019A7F27A7BCB63 /* FoodLinkCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7B24CB2BA4360655B74E8C72 /* FoodLinkCore */; };
 		9C2FD2F17019A7F27A7BCB64 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7B24CB2BA4360655B74E8C73 /* FirebaseCore */; };
 		9C2FD2F17019A7F27A7BCB65 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 7B24CB2BA4360655B74E8C74 /* FirebaseAnalytics */; };
+		9C2FD2F17019A7F27A7BCB66 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 7B24CB2BA4360655B74E8C75 /* FirebaseFirestore */; };
+		9C2FD2F17019A7F27A7BCB67 /* FirebaseDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = 7B24CB2BA4360655B74E8C76 /* FirebaseDatabase */; };
 		B4781968C8863832C5A271F9 /* VistaBaseFoodLinkController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 907409CDB24CB8A60C156714 /* VistaBaseFoodLinkController.swift */; };
 		B749E83C30154FFD0056D3BE /* BotonPrimario.swift in Sources */ = {isa = PBXBuildFile; fileRef = B749E83B30154FF20056D3BE /* BotonPrimario.swift */; };
 		B749E83E3015500A0056D3BE /* BotonTexto.swift in Sources */ = {isa = PBXBuildFile; fileRef = B749E83D301550030056D3BE /* BotonTexto.swift */; };
@@ -40,6 +42,8 @@
 		BB966D202F69685BC875CBAE /* AlmacenSesionKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB89DB13E3940BEB8A545E18 /* AlmacenSesionKeychain.swift */; };
 		E467FE8DF3247AE5697CC79F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00CCCE182A774E362A777790 /* AppDelegate.swift */; };
 		E467FE8DF3247AE5697CC80A /* AnalyticsFoodLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4321E0CB914B95CD1DE92E6 /* AnalyticsFoodLink.swift */; };
+		E467FE8DF3247AE5697CC80B /* FirestoreFoodLinkService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4321E0CB914B95CD1DE92E7 /* FirestoreFoodLinkService.swift */; };
+		E467FE8DF3247AE5697CC80C /* RealtimeFoodLinkService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4321E0CB914B95CD1DE92E8 /* RealtimeFoodLinkService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -73,6 +77,8 @@
 		DFB1CEF5C3ABACA58C2688E3 /* CoordinadorAplicacion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoordinadorAplicacion.swift; sourceTree = "<group>"; };
 		E4321E0CB914B95CD1DE92E5 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		E4321E0CB914B95CD1DE92E6 /* AnalyticsFoodLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsFoodLink.swift; sourceTree = "<group>"; };
+		E4321E0CB914B95CD1DE92E7 /* FirestoreFoodLinkService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirestoreFoodLinkService.swift; sourceTree = "<group>"; };
+		E4321E0CB914B95CD1DE92E8 /* RealtimeFoodLinkService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtimeFoodLinkService.swift; sourceTree = "<group>"; };
 		E952C0496AB79A078FD72730 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		ED319CDA9B509F594660C529 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		F599410AA9176AA6624B1552 /* FoodLinkApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FoodLinkApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -86,6 +92,8 @@
 				9C2FD2F17019A7F27A7BCB63 /* FoodLinkCore in Frameworks */,
 				9C2FD2F17019A7F27A7BCB64 /* FirebaseCore in Frameworks */,
 				9C2FD2F17019A7F27A7BCB65 /* FirebaseAnalytics in Frameworks */,
+				9C2FD2F17019A7F27A7BCB66 /* FirebaseFirestore in Frameworks */,
+				9C2FD2F17019A7F27A7BCB67 /* FirebaseDatabase in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -108,6 +116,8 @@
 				DB9E785430C0802CF5A4822F /* AdaptadorCoordenada.swift */,
 				DB89DB13E3940BEB8A545E18 /* AlmacenSesionKeychain.swift */,
 				E4321E0CB914B95CD1DE92E6 /* AnalyticsFoodLink.swift */,
+				E4321E0CB914B95CD1DE92E7 /* FirestoreFoodLinkService.swift */,
+				E4321E0CB914B95CD1DE92E8 /* RealtimeFoodLinkService.swift */,
 			);
 			path = ServiciosIOS;
 			sourceTree = "<group>";
@@ -239,6 +249,8 @@
 				7B24CB2BA4360655B74E8C72 /* FoodLinkCore */,
 				7B24CB2BA4360655B74E8C73 /* FirebaseCore */,
 				7B24CB2BA4360655B74E8C74 /* FirebaseAnalytics */,
+				7B24CB2BA4360655B74E8C75 /* FirebaseFirestore */,
+				7B24CB2BA4360655B74E8C76 /* FirebaseDatabase */,
 			);
 			productName = FoodLinkApp;
 			productReference = F599410AA9176AA6624B1552 /* FoodLinkApp.app */;
@@ -301,6 +313,8 @@
 				B7FDACBF3030E6D60053E91E /* AppConfig.swift in Sources */,
 				BB966D202F69685BC875CBAE /* AlmacenSesionKeychain.swift in Sources */,
 				E467FE8DF3247AE5697CC80A /* AnalyticsFoodLink.swift in Sources */,
+				E467FE8DF3247AE5697CC80B /* FirestoreFoodLinkService.swift in Sources */,
+				E467FE8DF3247AE5697CC80C /* RealtimeFoodLinkService.swift in Sources */,
 				B749E83E3015500A0056D3BE /* BotonTexto.swift in Sources */,
 				E467FE8DF3247AE5697CC79F /* AppDelegate.swift in Sources */,
 				B7FDACC13030EECA0053E91E /* MisSolicitudesViewController.swift in Sources */,
@@ -543,6 +557,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 4DF78DAFC8C0ADE6A8C68D25 /* XCRemoteSwiftPackageReference "https://github.com/firebase/firebase-ios-sdk.git" */;
 			productName = FirebaseAnalytics;
+		};
+		7B24CB2BA4360655B74E8C75 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4DF78DAFC8C0ADE6A8C68D25 /* XCRemoteSwiftPackageReference "https://github.com/firebase/firebase-ios-sdk.git" */;
+			productName = FirebaseFirestore;
+		};
+		7B24CB2BA4360655B74E8C76 /* FirebaseDatabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4DF78DAFC8C0ADE6A8C68D25 /* XCRemoteSwiftPackageReference "https://github.com/firebase/firebase-ios-sdk.git" */;
+			productName = FirebaseDatabase;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

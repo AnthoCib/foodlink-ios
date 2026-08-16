@@ -2,12 +2,14 @@ import Foundation
 
 enum FoodLinkDataMode {
     case mock
+    case firebase
     case remote
 }
 
 enum AppConfig {
-    /// Mantén `.mock` mientras terminas el Storyboard.
-    /// Cambia a `.remote` cuando vayas a probar Spring Boot.
+    /// Mantén `.mock` como modo oficial de demostración.
+    /// `.firebase` expone la infraestructura opcional sin cambiar el flujo.
+    /// `.remote` queda reservado para la futura integración REST.
     static let dataMode: FoodLinkDataMode = .mock
 
     /// Puede configurarse en Info.plist con la clave FOODLINK_API_BASE_URL.

@@ -1,4 +1,5 @@
 .env
+**/GoogleService-Info.plist
 .idea/
 .vscode/settings.json
 **/target/
