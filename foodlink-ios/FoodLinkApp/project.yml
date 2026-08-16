@@ -6,6 +6,9 @@ options:
 packages:
   FoodLinkCore:
     path: ../FoodLinkCore
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk.git
+    from: 12.17.0
 targets:
   FoodLinkApp:
     type: application
@@ -16,6 +19,10 @@ targets:
       - App/Recursos
     dependencies:
       - package: FoodLinkCore
+      - package: Firebase
+        product: FirebaseCore
+      - package: Firebase
+        product: FirebaseAnalytics
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.foodlink.app

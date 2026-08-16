@@ -49,6 +49,11 @@ final class SolicitudesRecibidasViewController: UIViewController {
         }
 
         viewModel.alMostrarMensaje = { [weak self] mensaje in
+            if mensaje.hasPrefix("Solicitud aceptada") {
+                AnalyticsFoodLink.registrarSolicitudAceptada()
+            } else if mensaje.hasPrefix("Solicitud rechazada") {
+                AnalyticsFoodLink.registrarSolicitudRechazada()
+            }
             self?.mostrarAlertaFoodLink(mensaje: mensaje)
         }
     }

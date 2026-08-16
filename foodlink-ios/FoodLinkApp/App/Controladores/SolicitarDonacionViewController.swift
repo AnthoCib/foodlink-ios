@@ -96,6 +96,13 @@ final class SolicitarDonacionViewController: UIViewController {
 
  
     private func configurarBindings() {
+        viewModel.alCrearSolicitud = { solicitud in
+            AnalyticsFoodLink.registrarSolicitudCreada(
+                cantidad: solicitud.cantidadSolicitada,
+                unidad: solicitud.unidad
+            )
+        }
+
         viewModel.alCambiarEstado = { [weak self] estado in
             guard let self else { return }
             switch estado {

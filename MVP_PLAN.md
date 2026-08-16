@@ -279,7 +279,7 @@ logístico de la donación.
 
 ## F6.1 — Confirmar requisito
 
-- Estado: `PENDIENTE`
+- Estado: `COMPLETADO`
 - Archivos: requisitos académicos.
 - Objetivo: definir el producto Firebase obligatorio y evitar alcance innecesario.
 - Dependencias: confirmación académica.
@@ -288,14 +288,31 @@ logístico de la donación.
 
 ## F6.2 — Integrar Core y capacidad mínima
 
-- Estado: `PENDIENTE`
-- Archivos: proyecto Xcode, `AppDelegate.swift`, configuración, `Info.plist`/entitlements y servicio iOS según producto.
-- Objetivo: inicializar solo Firebase aprobado sin credenciales privadas y ofrecer un escenario verificable.
+- Estado: `EN PROGRESO`
+- Archivos: proyecto Xcode, `AppDelegate.swift`, `AnalyticsFoodLink.swift`, `project.yml` y configuración de Firebase.
+- Objetivo: inicializar Firebase Analytics de forma opcional y registrar eventos mínimos sin credenciales ni datos sensibles.
 - Dependencias: F6.1 y F0.3.
 - Criterio de aceptación: app compila/inicia y la capacidad acordada funciona o falla controladamente.
 - Pruebas: build, arranque, permisos aceptado/denegado y prueba real.
 
 ---
+
+## Estado real de FASE 6
+
+Firebase no estaba configurado inicialmente: no existían FirebaseCore,
+FirebaseAnalytics ni `GoogleService-Info.plist`. Se agregó Firebase Analytics
+como dependencia SPM y una abstracción iOS que inicializa Firebase una sola vez
+desde `AppDelegate`. Si el plist no está en el bundle, Analytics queda inactivo
+y el modo mock continúa funcionando. Se registran `login_foodlink`,
+`publicacion_creada`, `solicitud_creada`, `solicitud_aceptada` y
+`solicitud_rechazada` con parámetros no sensibles. La configuración real del
+proyecto Firebase y la validación de eventos en dispositivo quedan pendientes.
+
+Para habilitarlo, se debe agregar desde Firebase Console el
+`GoogleService-Info.plist` correspondiente a `com.foodlink.app`, incorporarlo
+al target `FoodLinkApp` en Xcode y conservarlo fuera del repositorio si contiene
+configuración que el proyecto no deba versionar. CI puede continuar compilando
+sin ese archivo porque la inicialización es opcional.
 
 # FASE 7 - Storyboard
 

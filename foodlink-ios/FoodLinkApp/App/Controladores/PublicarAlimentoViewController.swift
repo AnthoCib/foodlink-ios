@@ -159,6 +159,13 @@ final class PublicarAlimentoViewController: UIViewController {
 
       private func configurarBindings() {
 
+          viewModel.alPublicar = { publicacion in
+              AnalyticsFoodLink.registrarPublicacionCreada(
+                  categoria: publicacion.categoria.codigo,
+                  unidad: publicacion.unidad
+              )
+          }
+
           viewModel.alCambiarEstado = {
               [weak self] estado in
 
