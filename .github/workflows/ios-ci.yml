@@ -37,20 +37,6 @@ jobs:
           set -o pipefail
           swift test 2>&1 | tee "$RUNNER_TEMP/foodlinkcore-swift-test.log"
 
-      - name: Compile Main.storyboard
-        working-directory: foodlink-ios/FoodLinkApp
-        run: |
-          set -o pipefail
-          ibtool \
-            --errors \
-            --warnings \
-            --notices \
-            --module FoodLinkApp \
-            --target-device iphone \
-            --target-os-version 16.0 \
-            --compile "$RUNNER_TEMP/Main.storyboardc" \
-            App/Recursos/Main.storyboard 2>&1 | tee "$RUNNER_TEMP/storyboard-compile.log"
-
       - name: Build FoodLinkApp for iOS Simulator
         working-directory: foodlink-ios/FoodLinkApp
         run: |
@@ -71,6 +57,5 @@ jobs:
           name: foodlink-ios-ci-logs
           path: |
             ${{ runner.temp }}/foodlinkcore-swift-test.log
-            ${{ runner.temp }}/storyboard-compile.log
             ${{ runner.temp }}/foodlinkapp-xcodebuild.log
           if-no-files-found: warn
