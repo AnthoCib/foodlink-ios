@@ -1,0 +1,14 @@
+FoodLinkApplication
+└── com.foodlink.app
+    ├── auth/{controller,domain,dto,repository,security,service}
+    ├── usuario/{controller,domain,dto,repository,service}
+    ├── categoria/{controller,domain,dto,mapper,repository,service}
+    ├── unidadmedida/{controller,domain,dto,mapper,repository,service}
+    ├── publicacion/{controller,domain,dto,repository,service}
+    ├── solicitud/{controller,domain,dto,repository,service}
+    ├── entrega/{controller,domain,dto,repository,service}
+    ├── notificacion/{controller,domain,dto,repository,service}
+    ├── auditoria/{controller,domain,dto,repository,service}
+    ├── admin/{controller,dto,service}
+    ├── config
+    └── shared/{domain,exception,filter,mapper,response,security,service}

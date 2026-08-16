@@ -1,0 +1,10 @@
+target/
+.idea/
+.settings/
+.project
+.classpath
+.factorypath
+.vscode/
+.env
+*.log
+.DS_Store

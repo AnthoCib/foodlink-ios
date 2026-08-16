@@ -1,0 +1,11 @@
+{
+  "folders": [
+    { "name": "FoodLink Root", "path": "." },
+    { "name": "Backend", "path": "backend" },
+    { "name": "Admin Web", "path": "admin-web" }
+  ],
+  "settings": {
+    "java.configuration.updateBuildConfiguration": "automatic",
+    "typescript.tsdk": "admin-web/node_modules/typescript/lib"
+  }
+}

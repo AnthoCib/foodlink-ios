@@ -1,0 +1,7 @@
+{
+  "swift.path": "swift",
+  "swift.backgroundCompilation": true,
+  "files.exclude": {
+    "**/.build": true
+  }
+}

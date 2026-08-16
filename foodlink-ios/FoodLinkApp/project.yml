@@ -1,0 +1,24 @@
+name: FoodLinkApp
+options:
+  bundleIdPrefix: com.foodlink
+  deploymentTarget:
+    iOS: "16.0"
+packages:
+  FoodLinkCore:
+    path: ../FoodLinkCore
+targets:
+  FoodLinkApp:
+    type: application
+    platform: iOS
+    sources:
+      - App
+    resources:
+      - App/Recursos
+    dependencies:
+      - package: FoodLinkCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.foodlink.app
+        INFOPLIST_FILE: App/Recursos/Info.plist
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"

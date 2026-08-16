@@ -1,0 +1,7 @@
+Validación realizada:
+- FoodLinkCore compilado con Swift 6.2.1 en modo Swift 5.9.
+- Comando: swift test --jobs 2
+- Resultado: 7 pruebas ejecutadas, 0 fallos.
+- Info.plist y LaunchScreen.storyboard verificados como XML válido.
+
+La plantilla UIKit no puede compilarse fuera de macOS/Xcode. Debe generarse en la Mac con XcodeGen usando FoodLinkApp/project.yml.

@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: foodlink-postgres
+    environment:
+      POSTGRES_DB: foodlink
+      POSTGRES_USER: foodlink
+      POSTGRES_PASSWORD: foodlink123
+    ports:
+      - "5432:5432"
+    volumes:
+      - foodlink_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U foodlink -d foodlink"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: .
+    container_name: foodlink-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      DB_URL: jdbc:postgresql://postgres:5432/foodlink
+      DB_USERNAME: foodlink
+      DB_PASSWORD: foodlink123
+      JWT_SECRET: foodlink-secret-key-change-in-production-2026-very-secure
+      CORS_ALLOWED_ORIGINS: http://localhost:4200,http://localhost:3000
+    ports:
+      - "8080:8080"
+
+volumes:
+  foodlink_pgdata:

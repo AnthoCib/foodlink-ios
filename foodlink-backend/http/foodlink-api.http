@@ -1,0 +1,115 @@
+@baseUrl = http://localhost:8080/api/v1
+@adminToken = REEMPLAZAR
+@donanteToken = REEMPLAZAR
+@receptorToken = REEMPLAZAR
+@categoriaId = REEMPLAZAR
+@unidadId = REEMPLAZAR
+@publicacionId = REEMPLAZAR
+@solicitudId = REEMPLAZAR
+@reservaId = REEMPLAZAR
+@entregaId = REEMPLAZAR
+
+### Login administrador
+POST {{baseUrl}}/autenticacion/login
+Content-Type: application/json
+
+{
+  "identificador": "admin",
+  "contrasena": "Admin123*"
+}
+
+### Registrar donante
+POST {{baseUrl}}/autenticacion/registro
+Content-Type: application/json
+
+{
+  "username": "donante01",
+  "correo": "donante01@foodlink.pe",
+  "contrasena": "Donante123*",
+  "nombres": "Panadería San José",
+  "tipoUsuario": "DONANTE"
+}
+
+### Registrar receptor
+POST {{baseUrl}}/autenticacion/registro
+Content-Type: application/json
+
+{
+  "username": "receptor01",
+  "correo": "receptor01@foodlink.pe",
+  "contrasena": "Receptor123*",
+  "nombres": "Comedor Los Ángeles",
+  "tipoUsuario": "RECEPTOR"
+}
+
+### Listar categorías
+GET {{baseUrl}}/catalogos/categorias
+
+### Crear publicación
+POST {{baseUrl}}/publicaciones
+Authorization: Bearer {{donanteToken}}
+Content-Type: application/json
+
+{
+  "categoriaId": "{{categoriaId}}",
+  "unidadMedidaId": "{{unidadId}}",
+  "titulo": "Pan francés del día",
+  "descripcion": "Pan recién horneado disponible para recojo.",
+  "cantidad": 30,
+  "fechaVencimiento": "2026-12-20T23:00:00Z",
+  "imagenUrl": "https://example.com/pan.jpg",
+  "direccionRecojo": "Av. Principal 123",
+  "distrito": "Ventanilla",
+  "latitud": -11.8770,
+  "longitud": -77.1280
+}
+
+### Aprobar publicación
+PATCH {{baseUrl}}/admin/publicaciones/{{publicacionId}}/aprobar
+Authorization: Bearer {{adminToken}}
+
+### Buscar cercanas
+GET {{baseUrl}}/publicaciones/cercanas?latitud=-11.8770&longitud=-77.1280&radioMetros=10000
+
+### Solicitar donación
+POST {{baseUrl}}/publicaciones/{{publicacionId}}/solicitudes
+Authorization: Bearer {{receptorToken}}
+Content-Type: application/json
+
+{
+  "cantidadSolicitada": 20,
+  "beneficiariosEstimados": 35,
+  "mensaje": "Podemos recoger hoy por la tarde.",
+  "fechaRecojoPropuesta": "2026-12-18T21:00:00Z"
+}
+
+### Aceptar solicitud
+PATCH {{baseUrl}}/solicitudes/{{solicitudId}}/aceptar
+Authorization: Bearer {{donanteToken}}
+
+### Programar entrega
+POST {{baseUrl}}/reservas/{{reservaId}}/entrega
+Authorization: Bearer {{donanteToken}}
+Content-Type: application/json
+
+{
+  "programadaEn": "2026-12-18T21:00:00Z",
+  "observacion": "Presentar el código de reserva."
+}
+
+### Confirmar donante
+PATCH {{baseUrl}}/entregas/{{entregaId}}/confirmar-donante
+Authorization: Bearer {{donanteToken}}
+
+### Confirmar receptor
+PATCH {{baseUrl}}/entregas/{{entregaId}}/confirmar-receptor
+Authorization: Bearer {{receptorToken}}
+Content-Type: application/json
+
+{
+  "beneficiariosReales": 35
+}
+
+### Dashboard
+GET {{baseUrl}}/admin/dashboard
+Authorization: Bearer {{adminToken}}

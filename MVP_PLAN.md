@@ -1,0 +1,377 @@
+# MVP_PLAN — FoodLink iOS
+
+Plan vivo reconstruido con la auditoría verificada desde `/Users/damii/Documents/foodlink-platform`. El código actual es la fuente de verdad. `foodlink-backend` es referencia de solo lectura y `admin-web` queda fuera de alcance (no existe en este checkout).
+
+Estados: `PENDIENTE`, `EN PROGRESO`, `COMPLETADO`.
+
+Objetivo mínimo: demostrar dos recorridos estables. El receptor inicia sesión, explora, abre un detalle, solicita y consulta su solicitud. El donante inicia sesión, publica, consulta solicitudes recibidas y acepta o rechaza. El modo mock sin red es la prioridad y contingencia de exposición.
+
+---
+
+# FASE 0 - Compilación y estabilidad
+
+## F0.1 — Verificar FoodLinkCore
+
+- Estado: `COMPLETADO`
+- Archivos: `foodlink-ios/FoodLinkCore/Package.swift`, `Sources/**`, `Tests/**`.
+- Objetivo: confirmar compilación y pruebas del paquete actual.
+- Dependencias: Xcode completo mediante `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
+- Criterio de aceptación: `swift test` devuelve código 0.
+- Pruebas: ejecución de FASE 0 del 15-08-2026 con Xcode 26.3 y Swift 6.2.4: 14 tests, 0 fallos, código 0.
+
+## F0.2 — Verificar FoodLinkApp
+
+- Estado: `COMPLETADO`
+- Archivos: `foodlink-ios/FoodLinkApp/FoodLinkApp.xcodeproj`, `App/**`, FoodLinkCore.
+- Objetivo: confirmar compilación para simulador sin firma.
+- Dependencias: Xcode completo y paquete local resoluble.
+- Criterio de aceptación: `xcodebuild -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build` devuelve código 0.
+- Pruebas: ejecución de FASE 0 del 15-08-2026 con DerivedData en `/private/tmp/FoodLinkPhase0DerivedData`; código 0. `xcodebuild` solo informó la selección automática entre varios simuladores disponibles.
+
+## F0.3 — Resolver fuentes duplicadas
+
+- Estado: `COMPLETADO`
+- Archivos: `Controladores/InicioDonanteViewController.swift`, variantes duplicadas eliminadas, `Controladores/.swift` eliminado, `Aplicacion/CasosUso/.swift` y `.txt` eliminados, `App/ServiciosIOS/AlmacenPreferenciasUserDefaults.swift` eliminado, `project.yml`, `project.pbxproj`.
+- Objetivo: conservar una sola declaración por tipo y alinear membresía Xcode/XcodeGen.
+- Dependencias: F0.1 y F0.2 como línea base.
+- Criterio de aceptación: no quedan tipos duplicados ni archivos ocultos con implementación.
+- Pruebas: búsqueda de nombres y contenidos duplicados sin hallazgos residuales; revisión manual de Sources en `project.pbxproj` frente al disco; `swift test` (14/14) y build iOS (código 0). `xcodegen generate` no se ejecutó.
+
+## F0.4 — Documentar toolchain y ampliar regresión mínima
+
+- Estado: `COMPLETADO`
+- Archivos: `foodlink-ios/README.md`, `FoodLinkCore/Tests/FoodLinkCoreTests/AutenticacionTests.swift`, `PublicacionesTests.swift`, `SolicitudesTests.swift`.
+- Objetivo: hacer reproducibles build/tests y cubrir solicitud, publicación, respuesta y ruta inicial.
+- Dependencias: F0.3 y comportamiento crítico ya presente en FoodLinkCore.
+- Criterio de aceptación: comandos documentados funcionan desde terminal nueva y existen tests de los flujos críticos.
+- Pruebas: se verificó que `xcode-select -p` apunta a CommandLineTools y se documentó el uso explícito de `DEVELOPER_DIR`; los comandos documentados pasaron con 14 tests y build de simulador exitoso.
+
+---
+
+# FASE 1 - Login y sesión
+
+## F1.1 — Conectar Splash con la ruta inicial
+
+- Estado: `PENDIENTE`
+- Archivos: `SplashViewController.swift`, `SplashOnboardingViewModels.swift`, `AutenticacionCasosUso.swift`, `AppDependencies.swift`, `StoryboardRouter.swift`.
+- Objetivo: sustituir el segue incondicional por resolución basada en preferencias y sesión.
+- Dependencias: F0.3.
+- Criterio de aceptación: Splash abre onboarding, login, receptor o donante según el estado real.
+- Pruebas: cuatro rutas de Core, instalación limpia y sesiones de ambos roles.
+
+## F1.2 — Completar onboarding mínimo
+
+- Estado: `PENDIENTE`
+- Archivos: `OnboardingViewController.swift`, `SplashOnboardingViewModels.swift`, `Persistencia/AlmacenPreferenciasUserDefaults.swift`, conexiones existentes del storyboard.
+- Objetivo: usar el ViewModel, continuar/omitir y persistir finalización.
+- Dependencias: F1.1.
+- Criterio de aceptación: onboarding completado no reaparece al relanzar.
+- Pruebas: continuar, omitir, relanzar y borrar datos del simulador.
+
+## F1.3 — Consolidar login mock y persistencia
+
+- Estado: `PENDIENTE`
+- Archivos: `InicioSesionViewController.swift`, `InicioSesionViewModel.swift`, `RepositorioAutenticacionMock.swift`, `AlmacenSesionCoreData.swift`, `UIViewController+FoodLink.swift`.
+- Objetivo: definir accesos receptor/donante, restaurar sesión y limpiar al salir.
+- Dependencias: F1.1.
+- Criterio de aceptación: accesos reproducibles; relanzar conserva rol; logout vuelve a login y elimina sesión.
+- Pruebas: campos inválidos, ambos roles, doble toque, relanzamiento y logout.
+
+---
+
+# FASE 2 - Navegación por rol
+
+## F2.1 — Unificar dependencias de arranque
+
+- Estado: `PENDIENTE`
+- Archivos: `SceneDelegate.swift`, `AppDependencies.swift`, `CoordinadorAplicacion.swift`.
+- Objetivo: eliminar el contenedor aislado de SceneDelegate y compartir sesión, preferencias y estado mock.
+- Dependencias: F0.3.
+- Criterio de aceptación: coordinador y ViewControllers usan el mismo contenedor.
+- Pruebas: comprobar que publicación/solicitud y sesión son visibles entre pantallas.
+
+## F2.2 — Hacer efectivo CoordinadorAplicacion
+
+- Estado: `PENDIENTE`
+- Archivos: `CoordinadorAplicacion.swift`, `SceneDelegate.swift`, controladores de acceso, `StoryboardRouter.swift`.
+- Objetivo: usar las dependencias recibidas y establecer un único responsable de la ruta inicial.
+- Dependencias: F1.1 y F2.1.
+- Criterio de aceptación: `dependencias` deja de estar sin usar y no existen rutas paralelas.
+- Pruebas: instalación limpia, sesión restaurada y logout.
+
+## F2.3 — Centralizar IDs y validar tabs
+
+- Estado: `PENDIENTE`
+- Archivos: `StoryboardContract.swift`, `StoryboardRouter.swift`, login, splash, controladores Inicio y `Main.storyboard` solo para verificación/conexión manual.
+- Objetivo: usar constantes/router y asegurar las tres pestañas correctas por rol.
+- Dependencias: F2.2.
+- Criterio de aceptación: receptor ve Inicio/Explorar/Solicitudes; donante Inicio/Publicar/Solicitudes; sin literales dispersos.
+- Pruebas: búsqueda estática y recorrido manual de ambos roles.
+
+---
+
+# FASE 3 - Flujo Receptor
+
+## F3.1 — Reparar Solicitar donación
+
+- Estado: `PENDIENTE`
+- Archivos: `SolicitarDonacionViewController.swift`, `SolicitudesViewModels.swift`, `SolicitudesCasosUso.swift`, `Validador.swift`.
+- Objetivo: transferir cantidad, beneficiarios, fecha y notas al ViewModel.
+- Dependencias: F0.3.
+- Criterio de aceptación: una solicitud válida se crea, confirma y aparece en Mis solicitudes.
+- Pruebas: vacíos, cero, exceso de disponibilidad, beneficiarios, fecha y notas.
+
+## F3.2 — Validar Explorar → Detalle → Solicitar
+
+- Estado: `PENDIENTE`
+- Archivos: `ExplorarViewController.swift`, `DetalleAlimentoViewController.swift`, `SolicitarDonacionViewController.swift`, `StoryboardContract.swift`.
+- Objetivo: conservar correctamente publicación e ID entre escenas.
+- Dependencias: F3.1 y F2.3.
+- Criterio de aceptación: cada fila abre el detalle correcto y el formulario recibe cantidad/unidad correctas.
+- Pruebas: varias publicaciones, volver/reabrir y ausencia controlada de datos.
+
+## F3.3 — Estabilizar solicitudes e Inicio receptor
+
+- Estado: `PENDIENTE`
+- Archivos: `MisSolicitudesViewController.swift`, `InicioReceptorViewController.swift`, ViewModels y repositorios mock correspondientes.
+- Objetivo: mostrar la solicitud creada, segmentar estados y actualizar métricas.
+- Dependencias: F3.1 y F2.1.
+- Criterio de aceptación: nueva solicitud en Activas; segmentos y métricas coherentes al volver.
+- Pruebas: vacío, una/varias solicitudes, segmentos y cambio de tab.
+
+## F3.4 — Decidir filtros y mapa
+
+- Estado: `PENDIENTE`
+- Archivos: `ControladoresStoryboard.swift`, ViewModels de filtros/mapa y storyboard.
+- Objetivo: incluirlos solo si son requisito; evitar shells accesibles.
+- Dependencias: alcance académico y F3.2.
+- Criterio de aceptación: decisión documentada y ninguna pantalla vacía en el guion.
+- Pruebas: navegación de lo incluido o ausencia de accesos.
+
+---
+
+# FASE 4 - Flujo Donante
+
+## F4.1 — Estabilizar Publicar alimento mock
+
+- Estado: `PENDIENTE`
+- Archivos: `PublicarAlimentoViewController.swift`, `PublicarAlimentoViewModel.swift`, caso de uso y repositorio mock.
+- Objetivo: publicar y reflejar el alimento en el estado compartido.
+- Dependencias: F2.1 y F2.3.
+- Criterio de aceptación: confirma, limpia formulario y aparece en Explorar.
+- Pruebas: límites de formulario y publicación válida.
+
+## F4.2 — Alinear categorías y unidades mock
+
+- Estado: `PENDIENTE`
+- Archivos: `PublicarAlimentoViewController.swift`, `DatosMock.swift`, modelos/repositorio mock.
+- Objetivo: eliminar UUID y nombres contradictorios.
+- Dependencias: F4.1.
+- Criterio de aceptación: cada opción visible crea una publicación coherente.
+- Pruebas: categorías/unidades usadas en la exposición.
+
+## F4.3 — Estabilizar solicitudes recibidas e Inicio donante
+
+- Estado: `PENDIENTE`
+- Archivos: `SolicitudesRecibidasViewController.swift`, implementación definitiva de Inicio donante, ViewModels y repositorio mock.
+- Objetivo: listar, aceptar/rechazar y actualizar métricas.
+- Dependencias: F3.1, F2.1 y F0.3.
+- Criterio de aceptación: las acciones actualizan listas; no se repiten en solicitudes resueltas; métricas coherentes.
+- Pruebas: aceptar, rechazar con/sin motivo, repetir, vacío y cambio de tab.
+
+## F4.4 — Definir el final demostrable
+
+- Estado: `PENDIENTE`
+- Archivos: documentación de alcance; entrega/reserva solo si se aprueba.
+- Objetivo: decidir si aceptar solicitud cierra el MVP o se exige confirmar entrega.
+- Dependencias: requisito académico y F4.3.
+- Criterio de aceptación: final aprobado y guion coherente.
+- Pruebas: recorrido completo hasta el punto acordado.
+
+---
+
+# FASE 5 - Backend
+
+## F5.1 — Auditar contrato real
+
+- Estado: `COMPLETADO`
+- Archivos: `RutasAPI.swift`, `RepositoriosRemotos.swift`, DTO/modelos iOS; controladores/DTO backend en lectura.
+- Objetivo: identificar incompatibilidades antes de activar `.remote`.
+- Dependencias: ninguna.
+- Criterio de aceptación: rutas, métodos, páginas y modelos incompatibles identificados.
+- Pruebas: contraste verificado: categorías, home, paginación, aceptar/rechazar, logout y DTO no coinciden.
+
+## F5.2 — Adaptar autenticación remota
+
+- Estado: `PENDIENTE`
+- Archivos: repositorio remoto de autenticación, DTO, `Usuario.swift`, cliente HTTP y almacén de sesión.
+- Objetivo: mapear `LoginResponse`/`UsuarioResponse`, roles y logout con refresh token.
+- Dependencias: Fase 1 estable y backend disponible.
+- Criterio de aceptación: login/logout reales funcionan para ambos roles.
+- Pruebas: fixtures reales, 401, roles múltiples y logout.
+
+## F5.3 — Adaptar publicaciones y catálogos
+
+- Estado: `PENDIENTE`
+- Archivos: `RutasAPI.swift`, repositorio remoto, DTO/mappers y formulario Publicar.
+- Objetivo: usar `/categorias`, `/unidades-medida`, paginación y campos reales.
+- Dependencias: F5.2.
+- Criterio de aceptación: listar, detallar y publicar contra backend.
+- Pruebas: páginas, catálogos, publicación y consulta posterior.
+
+## F5.4 — Adaptar solicitudes e inicios
+
+- Estado: `PENDIENTE`
+- Archivos: repositorio remoto, `SolicitudesDTO.swift`, modelos, rutas y casos de uso Inicio.
+- Objetivo: usar `cantidadSolicitada`, páginas, `PATCH` y reemplazar endpoints `/inicio/*` inexistentes.
+- Dependencias: F5.2 y F5.3.
+- Criterio de aceptación: crear/listar/responder y ambos home funcionan con endpoints reales.
+- Pruebas: fixtures, recorrido cruzado remoto, usuario nuevo y sesión expirada.
+
+## F5.5 — Configurar URL, red y tokens seguros
+
+- Estado: `PENDIENTE`
+- Archivos: `AppConfig.swift`, `Info.plist`, `AppDependencies.swift`, almacenes Core Data/Keychain.
+- Objetivo: usar `FOODLINK_API_BASE_URL`, conectividad controlada y Keychain sin secretos.
+- Dependencias: F5.2.
+- Criterio de aceptación: backend accesible desde destino previsto y tokens fuera de Core Data.
+- Pruebas: simulador/LAN si aplica, URL inválida, sin red y ciclo Keychain.
+
+---
+
+# FASE 6 - Firebase mínimo
+
+## F6.1 — Confirmar requisito
+
+- Estado: `PENDIENTE`
+- Archivos: requisitos académicos.
+- Objetivo: definir el producto Firebase obligatorio y evitar alcance innecesario.
+- Dependencias: confirmación académica.
+- Criterio de aceptación: capacidad y escenario documentados, o fase diferida explícitamente.
+- Pruebas: revisión de rubric/confirmación responsable.
+
+## F6.2 — Integrar Core y capacidad mínima
+
+- Estado: `PENDIENTE`
+- Archivos: proyecto Xcode, `AppDelegate.swift`, configuración, `Info.plist`/entitlements y servicio iOS según producto.
+- Objetivo: inicializar solo Firebase aprobado sin credenciales privadas y ofrecer un escenario verificable.
+- Dependencias: F6.1 y F0.3.
+- Criterio de aceptación: app compila/inicia y la capacidad acordada funciona o falla controladamente.
+- Pruebas: build, arranque, permisos aceptado/denegado y prueba real.
+
+---
+
+# FASE 7 - Storyboard
+
+## F7.1 — Sincronizar contrato e IDs
+
+- Estado: `PENDIENTE`
+- Archivos: `StoryboardContract.swift`, `StoryboardRouter.swift`, `Main.storyboard`.
+- Objetivo: centralizar `irAOnboarding`/`irALogin` y evitar segues relevantes anónimos.
+- Dependencias: Fases 1 y 2.
+- Criterio de aceptación: código y storyboard coinciden; no hay literales dispersos.
+- Pruebas: `rg`, build e `ibtool`.
+
+## F7.2 — Verificar conexiones y estados visuales
+
+- Estado: `PENDIENTE`
+- Archivos: ViewControllers incluidos, componentes y `Main.storyboard` mediante conexiones manuales puntuales.
+- Objetivo: validar outlets/actions/celdas/segues y mostrar carga, vacío, error y éxito.
+- Dependencias: Fases 1–4.
+- Criterio de aceptación: sin conexiones rotas, pantallas mudas o dobles envíos.
+- Pruebas: build y apertura manual de cada escena.
+
+## F7.3 — Resolver shells y layout
+
+- Estado: `PENDIENTE`
+- Archivos: `ControladoresStoryboard.swift`, ViewModels secundarios, storyboard, componentes/assets.
+- Objetivo: implementar solo shells aprobados y garantizar layout en el iPhone de exposición.
+- Dependencias: F3.4, F6.1 y F7.2.
+- Criterio de aceptación: ninguna pantalla vacía accesible; sin restricciones rotas ni campos tapados.
+- Pruebas: recorrido visible, Auto Layout, teclado, scroll y capturas.
+
+---
+
+# FASE 8 - Pruebas
+
+## F8.1 — Automatizar reglas críticas
+
+- Estado: `PENDIENTE`
+- Archivos: `FoodLinkCore/Tests/FoodLinkCoreTests/**`.
+- Objetivo: cubrir ruta inicial, solicitud, publicación y respuesta.
+- Dependencias: Fases 1, 3 y 4.
+- Criterio de aceptación: regresiones críticas reproducidas por tests.
+- Pruebas: suite completa `swift test`.
+
+## F8.2 — Guion receptor
+
+- Estado: `PENDIENTE`
+- Archivos: app y configuración elegida.
+- Objetivo: validar Login → Explorar → Detalle → Solicitar → Mis solicitudes.
+- Dependencias: Fases 1–3 y 7.
+- Criterio de aceptación: recorrido completo tres veces consecutivas.
+- Pruebas: instalación limpia, sesión restaurada, errores y navegación atrás.
+
+## F8.3 — Guion donante
+
+- Estado: `PENDIENTE`
+- Archivos: app y configuración elegida.
+- Objetivo: validar Login → Publicar → Recibidas → Aceptar/rechazar.
+- Dependencias: Fases 1, 2, 4 y 7.
+- Criterio de aceptación: recorrido completo tres veces consecutivas.
+- Pruebas: publicación válida/inválida y ambos tipos de respuesta.
+
+## F8.4 — Prueba cruzada y fallos
+
+- Estado: `PENDIENTE`
+- Archivos: estado mock compartido o backend, sesión y servicios.
+- Objetivo: publicar → solicitar → responder → observar estado sin crashes.
+- Dependencias: F8.2, F8.3 y F4.4.
+- Criterio de aceptación: recorrido cruzado y fallos previsibles manejados.
+- Pruebas: logout/login, listas vacías, sesión inválida, sin red y doble toque.
+
+---
+
+# FASE 9 - Exposición
+
+## F9.1 — Congelar modalidad y contingencia
+
+- Estado: `PENDIENTE`
+- Archivos: `AppConfig.swift`, mocks/configuración remota y documento de guion.
+- Objetivo: elegir datos reproducibles y mantener un build mock sin red.
+- Dependencias: F8.4.
+- Criterio de aceptación: demo sin edición/recompilación y ambos flujos funcionan en modo avión.
+- Pruebas: instalación limpia y guiones sin red.
+
+## F9.2 — Preparar guion y respaldo
+
+- Estado: `PENDIENTE`
+- Archivos: documento, capturas, video y reporte final.
+- Objetivo: ensayar la exposición y disponer de evidencia ante fallos.
+- Dependencias: F9.1.
+- Criterio de aceptación: pasos, tiempos, accesos, plan alternativo y video legible.
+- Pruebas: tres ensayos cronometrados y reproducción del respaldo.
+
+## F9.3 — Validación final
+
+- Estado: `PENDIENTE`
+- Archivos: alcance iOS y documentación final.
+- Objetivo: cerrar el MVP sin funciones secundarias de riesgo.
+- Dependencias: F9.1 y F9.2.
+- Criterio de aceptación: build exitoso, tests verdes, guiones repetibles, sin secretos ni dependencia de `admin-web`.
+- Pruebas: `swift test`, build sin firma, instalación limpia y ejecución cruzada final.
+
+---
+
+# Ruta crítica actual
+
+1. F0.3 — resolver duplicados sin regenerar `Main.storyboard`.
+2. F3.1 — desbloquear Solicitar donación.
+3. F1.1–F1.3 — arranque, onboarding y sesión.
+4. F2.1–F2.3 — dependencias y navegación por rol.
+5. F3.2–F3.4 — completar receptor.
+6. F4.1–F4.4 — completar donante y definir el final.
+7. F7 — validar storyboard y presentación mínima.
+8. F8 — probar los recorridos repetidamente.
+9. F9 — congelar y preparar la exposición.
+10. F5 y F6 se adelantan solo si backend o Firebase son requisitos obligatorios; de otro modo, van después del MVP mock estable.

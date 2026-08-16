@@ -1,0 +1,91 @@
+# FoodLink — Proyecto base Swift en español
+
+Este repositorio separa la lógica reutilizable de la interfaz iOS:
+
+- **FoodLinkCore**: paquete Swift compatible con Windows, Linux y macOS. Contiene modelos, validaciones, casos de uso, networking, repositorios, mocks y ViewModels.
+- **FoodLinkApp**: plantilla UIKit para generar el proyecto Xcode en una Mac mediante XcodeGen. La interfaz gráfica se completa con Storyboards y Auto Layout.
+
+## Toolchain y validación
+
+El proyecto requiere una instalación completa de Xcode. En esta máquina,
+`xcode-select` puede apuntar a Command Line Tools; usa `DEVELOPER_DIR` sin
+modificar la selección global:
+
+```bash
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+```
+
+Desde `FoodLinkCore`:
+
+```bash
+swift test
+```
+
+Desde `FoodLinkApp`:
+
+```bash
+xcodebuild \
+  -project FoodLinkApp.xcodeproj \
+  -scheme FoodLinkApp \
+  -sdk iphonesimulator \
+  CODE_SIGNING_ALLOWED=NO \
+  build
+```
+
+El archivo `project.yml` y el `.xcodeproj` describen el mismo target, paquete
+local, recursos y configuración base. No es necesario regenerar el proyecto
+para compilar. Si se usa XcodeGen en el futuro, inspecciona el diff completo de
+`project.pbxproj` antes de conservarlo y no reemplaces `Main.storyboard`.
+
+## Flujo recomendado
+
+### En Windows
+
+```powershell
+cd FoodLinkCore
+swift build
+swift test
+```
+
+Trabaja aquí en reglas, validaciones, consumo REST, repositorios y ViewModels.
+
+### En la Mac de Cibertec
+
+1. Instala Xcode y XcodeGen.
+2. Abre Terminal en `FoodLinkApp`.
+3. Abre el proyecto existente:
+
+```bash
+open FoodLinkApp.xcodeproj
+```
+
+4. Ejecuta primero la aplicación con datos mock.
+
+## Pantallas cubiertas
+
+1. Splash
+2. Onboarding
+3. Inicio de sesión
+4. Inicio receptor
+5. Explorar / catálogo
+6. Filtros
+7. Detalle del alimento
+8. Mapa con pines
+9. Solicitar donación
+10. Mis solicitudes
+11. Inicio donante
+12. Publicar alimento
+13. Solicitudes recibidas
+14. Notificaciones
+15. Perfil
+
+## Configuración del backend
+
+La URL base y las rutas se encuentran en:
+
+```text
+FoodLinkCore/Sources/FoodLinkCore/Datos/Red/ConfiguracionAPI.swift
+FoodLinkCore/Sources/FoodLinkCore/Datos/Red/RutasAPI.swift
+```
+
+Antes de conectar el backend, confirma los nombres definitivos de endpoints y la forma exacta del JSON en Swagger/OpenAPI.
