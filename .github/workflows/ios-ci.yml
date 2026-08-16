@@ -1,0 +1,76 @@
+name: FoodLink iOS CI
+
+on:
+  push:
+    paths:
+      - "foodlink-ios/**"
+      - ".github/workflows/ios-ci.yml"
+  pull_request:
+    paths:
+      - "foodlink-ios/**"
+      - ".github/workflows/ios-ci.yml"
+  workflow_dispatch:
+
+jobs:
+  ios-ci:
+    name: FoodLink iOS validation
+    runs-on: macos-latest
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Apple toolchain
+        run: |
+          set -euo pipefail
+          sw_vers
+          xcode-select -p
+          xcodebuild -version
+          swift --version
+
+      - name: Validate FoodLinkCore tests
+        working-directory: foodlink-ios/FoodLinkCore
+        run: |
+          set -o pipefail
+          swift test 2>&1 | tee "$RUNNER_TEMP/foodlinkcore-swift-test.log"
+
+      - name: Compile Main.storyboard
+        working-directory: foodlink-ios/FoodLinkApp
+        run: |
+          set -o pipefail
+          ibtool \
+            --errors \
+            --warnings \
+            --notices \
+            --module FoodLinkApp \
+            --target-device iphone \
+            --target-os-version 16.0 \
+            --compile "$RUNNER_TEMP/Main.storyboardc" \
+            App/Recursos/Main.storyboard 2>&1 | tee "$RUNNER_TEMP/storyboard-compile.log"
+
+      - name: Build FoodLinkApp for iOS Simulator
+        working-directory: foodlink-ios/FoodLinkApp
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project FoodLinkApp.xcodeproj \
+            -scheme FoodLinkApp \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/FoodLinkDerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee "$RUNNER_TEMP/foodlinkapp-xcodebuild.log"
+
+      - name: Upload CI logs after failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: foodlink-ios-ci-logs
+          path: |
+            ${{ runner.temp }}/foodlinkcore-swift-test.log
+            ${{ runner.temp }}/storyboard-compile.log
+            ${{ runner.temp }}/foodlinkapp-xcodebuild.log
+          if-no-files-found: warn

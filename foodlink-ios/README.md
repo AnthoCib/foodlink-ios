@@ -63,6 +63,20 @@ open FoodLinkApp.xcodeproj
 
 ## Pantallas cubiertas
 
+## GitHub Actions / iOS CI
+
+Cada push o pull request relevante puede ejecutar en GitHub:
+
+```text
+GitHub
+  ↓
+macOS runner
+  ├─ swift test
+  └─ xcodebuild iOS Simulator
+```
+
+El resultado se consulta en la pestaña Actions del repositorio.
+
 1. Splash
 2. Onboarding
 3. Inicio de sesión

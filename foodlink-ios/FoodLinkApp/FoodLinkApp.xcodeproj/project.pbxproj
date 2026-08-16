@@ -1,0 +1,518 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1FFBEFE500C14FCFE8F2AA26 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = E952C0496AB79A078FD72730 /* LaunchScreen.storyboard */; };
+		483F55CE028DA07FDF7FF65A /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4321E0CB914B95CD1DE92E5 /* SceneDelegate.swift */; };
+		4CB791C889E8DD553A5FF193 /* ControladoresStoryboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AA0C2738C732D9585ACB353 /* ControladoresStoryboard.swift */; };
+		8AAA2D9CFA1A54F251A978B9 /* AdaptadorCoordenada.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB9E785430C0802CF5A4822F /* AdaptadorCoordenada.swift */; };
+		8CDF15CAA6054310863E7B45 /* CoordinadorAplicacion.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFB1CEF5C3ABACA58C2688E3 /* CoordinadorAplicacion.swift */; };
+		9C2FD2F17019A7F27A7BCB63 /* FoodLinkCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7B24CB2BA4360655B74E8C72 /* FoodLinkCore */; };
+		B4781968C8863832C5A271F9 /* VistaBaseFoodLinkController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 907409CDB24CB8A60C156714 /* VistaBaseFoodLinkController.swift */; };
+		B749E83C30154FFD0056D3BE /* BotonPrimario.swift in Sources */ = {isa = PBXBuildFile; fileRef = B749E83B30154FF20056D3BE /* BotonPrimario.swift */; };
+		B749E83E3015500A0056D3BE /* BotonTexto.swift in Sources */ = {isa = PBXBuildFile; fileRef = B749E83D301550030056D3BE /* BotonTexto.swift */; };
+		B7AA6F62302D3EA200973B59 /* InicioSesionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7AA6F61302D3EA000973B59 /* InicioSesionViewController.swift */; };
+		B7AA6F64302D43DF00973B59 /* AppDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7AA6F63302D43DE00973B59 /* AppDependencies.swift */; };
+		B7AA6F68302D4DFA00973B59 /* InicioReceptorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7AA6F67302D4DFA00973B59 /* InicioReceptorViewController.swift */; };
+		B7C87C8530311593007FABFD /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = B7C87C8430311593007FABFD /* Main.storyboard */; };
+		B7FDACAF3030DC140053E91E /* ExplorarViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FDACAE3030DC140053E91E /* ExplorarViewController.swift */; };
+		B7FDACB13030DFA70053E91E /* StoryboardContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FDACB03030DFA70053E91E /* StoryboardContract.swift */; };
+		B7FDACB33030E01F0053E91E /* DetalleAlimentoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FDACB23030E01F0053E91E /* DetalleAlimentoViewController.swift */; };
+		B7FDACB53030E0C30053E91E /* SolicitarDonacionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FDACB43030E0C30053E91E /* SolicitarDonacionViewController.swift */; };
+		B7FDACB93030E5F20053E91E /* UIViewController+FoodLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FDACB83030E5F20053E91E /* UIViewController+FoodLink.swift */; };
+		B7FDACBE3030E6D60053E91E /* StoryboardRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FDACBC3030E6D60053E91E /* StoryboardRouter.swift */; };
+		B7FDACBF3030E6D60053E91E /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FDACBA3030E6D60053E91E /* AppConfig.swift */; };
+		B7FDACC13030EECA0053E91E /* MisSolicitudesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FDACC03030EECA0053E91E /* MisSolicitudesViewController.swift */; };
+		B7FDACC83030FD270053E91E /* SolicitudesRecibidasViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FDACC73030FD270053E91E /* SolicitudesRecibidasViewController.swift */; };
+		B7FDACC93030FD270053E91E /* PublicarAlimentoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FDACC63030FD270053E91E /* PublicarAlimentoViewController.swift */; };
+		B7FDACCD303102630053E91E /* AlmacenSesionCoreData.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FDACCB303102630053E91E /* AlmacenSesionCoreData.swift */; };
+		B7FDACCE303102630053E91E /* AlmacenPreferenciasUserDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FDACCA303102630053E91E /* AlmacenPreferenciasUserDefaults.swift */; };
+		B7FDACD4303109690053E91E /* IncioDonanteViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FDACD33031095D0053E91E /* IncioDonanteViewController.swift */; };
+		B7FFAF2A301E9A84004FB1E3 /* SplashViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FFAF29301E9A84004FB1E3 /* SplashViewController.swift */; };
+		B7FFAF2C301E9DAE004FB1E3 /* OnboardingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FFAF2B301E9DAE004FB1E3 /* OnboardingViewController.swift */; };
+		BB966D202F69685BC875CBAE /* AlmacenSesionKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB89DB13E3940BEB8A545E18 /* AlmacenSesionKeychain.swift */; };
+		E467FE8DF3247AE5697CC79F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00CCCE182A774E362A777790 /* AppDelegate.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		00CCCE182A774E362A777790 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		1AA0C2738C732D9585ACB353 /* ControladoresStoryboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControladoresStoryboard.swift; sourceTree = "<group>"; };
+		2103BD47DB1CA1027B37C928 /* FoodLinkCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = FoodLinkCore; path = ../FoodLinkCore; sourceTree = SOURCE_ROOT; };
+		907409CDB24CB8A60C156714 /* VistaBaseFoodLinkController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VistaBaseFoodLinkController.swift; sourceTree = "<group>"; };
+		B749E83B30154FF20056D3BE /* BotonPrimario.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BotonPrimario.swift; sourceTree = "<group>"; };
+		B749E83D301550030056D3BE /* BotonTexto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BotonTexto.swift; sourceTree = "<group>"; };
+		B7AA6F61302D3EA000973B59 /* InicioSesionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InicioSesionViewController.swift; sourceTree = "<group>"; };
+		B7AA6F63302D43DE00973B59 /* AppDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependencies.swift; sourceTree = "<group>"; };
+		B7AA6F67302D4DFA00973B59 /* InicioReceptorViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InicioReceptorViewController.swift; sourceTree = "<group>"; };
+		B7C87C8430311593007FABFD /* Main.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Main.storyboard; sourceTree = "<group>"; };
+		B7FDACAE3030DC140053E91E /* ExplorarViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorarViewController.swift; sourceTree = "<group>"; };
+		B7FDACB03030DFA70053E91E /* StoryboardContract.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryboardContract.swift; sourceTree = "<group>"; };
+		B7FDACB23030E01F0053E91E /* DetalleAlimentoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetalleAlimentoViewController.swift; sourceTree = "<group>"; };
+		B7FDACB43030E0C30053E91E /* SolicitarDonacionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolicitarDonacionViewController.swift; sourceTree = "<group>"; };
+		B7FDACB83030E5F20053E91E /* UIViewController+FoodLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIViewController+FoodLink.swift"; sourceTree = "<group>"; };
+		B7FDACBA3030E6D60053E91E /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
+		B7FDACBC3030E6D60053E91E /* StoryboardRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryboardRouter.swift; sourceTree = "<group>"; };
+		B7FDACC03030EECA0053E91E /* MisSolicitudesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MisSolicitudesViewController.swift; sourceTree = "<group>"; };
+		B7FDACC63030FD270053E91E /* PublicarAlimentoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PublicarAlimentoViewController.swift; sourceTree = "<group>"; };
+		B7FDACC73030FD270053E91E /* SolicitudesRecibidasViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolicitudesRecibidasViewController.swift; sourceTree = "<group>"; };
+		B7FDACCA303102630053E91E /* AlmacenPreferenciasUserDefaults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlmacenPreferenciasUserDefaults.swift; sourceTree = "<group>"; };
+		B7FDACCB303102630053E91E /* AlmacenSesionCoreData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlmacenSesionCoreData.swift; sourceTree = "<group>"; };
+		B7FDACD33031095D0053E91E /* IncioDonanteViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IncioDonanteViewController.swift; sourceTree = "<group>"; };
+		B7FFAF29301E9A84004FB1E3 /* SplashViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashViewController.swift; sourceTree = "<group>"; };
+		B7FFAF2B301E9DAE004FB1E3 /* OnboardingViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewController.swift; sourceTree = "<group>"; };
+		DB89DB13E3940BEB8A545E18 /* AlmacenSesionKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlmacenSesionKeychain.swift; sourceTree = "<group>"; };
+		DB9E785430C0802CF5A4822F /* AdaptadorCoordenada.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptadorCoordenada.swift; sourceTree = "<group>"; };
+		DFB1CEF5C3ABACA58C2688E3 /* CoordinadorAplicacion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoordinadorAplicacion.swift; sourceTree = "<group>"; };
+		E4321E0CB914B95CD1DE92E5 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		E952C0496AB79A078FD72730 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		ED319CDA9B509F594660C529 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		F599410AA9176AA6624B1552 /* FoodLinkApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FoodLinkApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		9DDF35B1EC47F9EB9D00840B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9C2FD2F17019A7F27A7BCB63 /* FoodLinkCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		17CF36B01D9FD8C0C3324FF1 /* Recursos */ = {
+			isa = PBXGroup;
+			children = (
+				B7C87C8430311593007FABFD /* Main.storyboard */,
+				ED319CDA9B509F594660C529 /* Info.plist */,
+				E952C0496AB79A078FD72730 /* LaunchScreen.storyboard */,
+			);
+			path = Recursos;
+			sourceTree = "<group>";
+		};
+		289345CED17CF04B9562CB83 /* ServiciosIOS */ = {
+			isa = PBXGroup;
+			children = (
+				DB9E785430C0802CF5A4822F /* AdaptadorCoordenada.swift */,
+				DB89DB13E3940BEB8A545E18 /* AlmacenSesionKeychain.swift */,
+			);
+			path = ServiciosIOS;
+			sourceTree = "<group>";
+		};
+		322654EC7821C8259F6525F7 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				2103BD47DB1CA1027B37C928 /* FoodLinkCore */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		676562146833D8C653CC4AD1 = {
+			isa = PBXGroup;
+			children = (
+				B89EF1983261F2E4EB02BBA2 /* App */,
+				322654EC7821C8259F6525F7 /* Packages */,
+				AEF5D9093EFD51429A3F3F1E /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7A3D1D3D8802D5BE0B803133 /* Controladores */ = {
+			isa = PBXGroup;
+			children = (
+				B7FDACD33031095D0053E91E /* IncioDonanteViewController.swift */,
+				B7FDACAE3030DC140053E91E /* ExplorarViewController.swift */,
+				B7AA6F67302D4DFA00973B59 /* InicioReceptorViewController.swift */,
+				B7AA6F61302D3EA000973B59 /* InicioSesionViewController.swift */,
+				1AA0C2738C732D9585ACB353 /* ControladoresStoryboard.swift */,
+				907409CDB24CB8A60C156714 /* VistaBaseFoodLinkController.swift */,
+				B7FFAF29301E9A84004FB1E3 /* SplashViewController.swift */,
+				B7FFAF2B301E9DAE004FB1E3 /* OnboardingViewController.swift */,
+				B7FDACB23030E01F0053E91E /* DetalleAlimentoViewController.swift */,
+				B7FDACB43030E0C30053E91E /* SolicitarDonacionViewController.swift */,
+				B7FDACC03030EECA0053E91E /* MisSolicitudesViewController.swift */,
+				B7FDACC63030FD270053E91E /* PublicarAlimentoViewController.swift */,
+				B7FDACC73030FD270053E91E /* SolicitudesRecibidasViewController.swift */,
+			);
+			path = Controladores;
+			sourceTree = "<group>";
+		};
+		AEF5D9093EFD51429A3F3F1E /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F599410AA9176AA6624B1552 /* FoodLinkApp.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B749E83930154FD10056D3BE /* Componentes */ = {
+			isa = PBXGroup;
+			children = (
+				B749E83A30154FD90056D3BE /* Botones */,
+			);
+			path = Componentes;
+			sourceTree = "<group>";
+		};
+		B749E83A30154FD90056D3BE /* Botones */ = {
+			isa = PBXGroup;
+			children = (
+				B749E83D301550030056D3BE /* BotonTexto.swift */,
+				B749E83B30154FF20056D3BE /* BotonPrimario.swift */,
+			);
+			path = Botones;
+			sourceTree = "<group>";
+		};
+		B7FDACB73030E5E50053E91E /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				B7FDACB83030E5F20053E91E /* UIViewController+FoodLink.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		B7FDACCC303102630053E91E /* Persistencia */ = {
+			isa = PBXGroup;
+			children = (
+				B7FDACCA303102630053E91E /* AlmacenPreferenciasUserDefaults.swift */,
+				B7FDACCB303102630053E91E /* AlmacenSesionCoreData.swift */,
+			);
+			path = Persistencia;
+			sourceTree = "<group>";
+		};
+		B89EF1983261F2E4EB02BBA2 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				B7FDACB73030E5E50053E91E /* UI */,
+				B749E83930154FD10056D3BE /* Componentes */,
+				7A3D1D3D8802D5BE0B803133 /* Controladores */,
+				FE5E9A3D0AE99E5C72AD8A50 /* Navegacion */,
+				17CF36B01D9FD8C0C3324FF1 /* Recursos */,
+				289345CED17CF04B9562CB83 /* ServiciosIOS */,
+				B7FDACBA3030E6D60053E91E /* AppConfig.swift */,
+				B7FDACB03030DFA70053E91E /* StoryboardContract.swift */,
+				B7FDACBC3030E6D60053E91E /* StoryboardRouter.swift */,
+				B7AA6F63302D43DE00973B59 /* AppDependencies.swift */,
+				00CCCE182A774E362A777790 /* AppDelegate.swift */,
+				E4321E0CB914B95CD1DE92E5 /* SceneDelegate.swift */,
+				B7FDACCC303102630053E91E /* Persistencia */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		FE5E9A3D0AE99E5C72AD8A50 /* Navegacion */ = {
+			isa = PBXGroup;
+			children = (
+				DFB1CEF5C3ABACA58C2688E3 /* CoordinadorAplicacion.swift */,
+			);
+			path = Navegacion;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		93DFD8A0D55E4095EB269713 /* FoodLinkApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0462963309D693873E074548 /* Build configuration list for PBXNativeTarget "FoodLinkApp" */;
+			buildPhases = (
+				7535A616B659D5587211075A /* Sources */,
+				7251A7B7ABFA1A3078494412 /* Resources */,
+				9DDF35B1EC47F9EB9D00840B /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FoodLinkApp;
+			packageProductDependencies = (
+				7B24CB2BA4360655B74E8C72 /* FoodLinkCore */,
+			);
+			productName = FoodLinkApp;
+			productReference = F599410AA9176AA6624B1552 /* FoodLinkApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5DFC85068B3559943F57E061 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2630;
+			};
+			buildConfigurationList = C85A1FA8FB8F3CA24C4C01A5 /* Build configuration list for PBXProject "FoodLinkApp" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 676562146833D8C653CC4AD1;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				4DF78DAFC8C0ADE6A8C68D24 /* XCLocalSwiftPackageReference "../FoodLinkCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = AEF5D9093EFD51429A3F3F1E /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				93DFD8A0D55E4095EB269713 /* FoodLinkApp */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		7251A7B7ABFA1A3078494412 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1FFBEFE500C14FCFE8F2AA26 /* LaunchScreen.storyboard in Resources */,
+				B7C87C8530311593007FABFD /* Main.storyboard in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7535A616B659D5587211075A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B7FDACD4303109690053E91E /* IncioDonanteViewController.swift in Sources */,
+				B7FDACB53030E0C30053E91E /* SolicitarDonacionViewController.swift in Sources */,
+				8AAA2D9CFA1A54F251A978B9 /* AdaptadorCoordenada.swift in Sources */,
+				B7AA6F64302D43DF00973B59 /* AppDependencies.swift in Sources */,
+				B7FDACBE3030E6D60053E91E /* StoryboardRouter.swift in Sources */,
+				B7FDACBF3030E6D60053E91E /* AppConfig.swift in Sources */,
+				BB966D202F69685BC875CBAE /* AlmacenSesionKeychain.swift in Sources */,
+				B749E83E3015500A0056D3BE /* BotonTexto.swift in Sources */,
+				E467FE8DF3247AE5697CC79F /* AppDelegate.swift in Sources */,
+				B7FDACC13030EECA0053E91E /* MisSolicitudesViewController.swift in Sources */,
+				B7AA6F62302D3EA200973B59 /* InicioSesionViewController.swift in Sources */,
+				4CB791C889E8DD553A5FF193 /* ControladoresStoryboard.swift in Sources */,
+				B7FDACB13030DFA70053E91E /* StoryboardContract.swift in Sources */,
+				8CDF15CAA6054310863E7B45 /* CoordinadorAplicacion.swift in Sources */,
+				B7FDACAF3030DC140053E91E /* ExplorarViewController.swift in Sources */,
+				B7FDACC83030FD270053E91E /* SolicitudesRecibidasViewController.swift in Sources */,
+				B7FDACC93030FD270053E91E /* PublicarAlimentoViewController.swift in Sources */,
+				B7AA6F68302D4DFA00973B59 /* InicioReceptorViewController.swift in Sources */,
+				B7FDACCD303102630053E91E /* AlmacenSesionCoreData.swift in Sources */,
+				B7FDACCE303102630053E91E /* AlmacenPreferenciasUserDefaults.swift in Sources */,
+				B7FDACB33030E01F0053E91E /* DetalleAlimentoViewController.swift in Sources */,
+				B7FFAF2C301E9DAE004FB1E3 /* OnboardingViewController.swift in Sources */,
+				B749E83C30154FFD0056D3BE /* BotonPrimario.swift in Sources */,
+				483F55CE028DA07FDF7FF65A /* SceneDelegate.swift in Sources */,
+				B7FDACB93030E5F20053E91E /* UIViewController+FoodLink.swift in Sources */,
+				B4781968C8863832C5A271F9 /* VistaBaseFoodLinkController.swift in Sources */,
+				B7FFAF2A301E9A84004FB1E3 /* SplashViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A655D13504461349CDD0A5D1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "$(SRCROOT)/App/Recursos/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.foodlink.app;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		A93D782CB87C0D0B428324DC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		E63AC573FEB1085EF0BDE24F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "$(SRCROOT)/App/Recursos/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.foodlink.app;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		E8BBF2BA9FCD406785D4729F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0462963309D693873E074548 /* Build configuration list for PBXNativeTarget "FoodLinkApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E63AC573FEB1085EF0BDE24F /* Debug */,
+				A655D13504461349CDD0A5D1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C85A1FA8FB8F3CA24C4C01A5 /* Build configuration list for PBXProject "FoodLinkApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A93D782CB87C0D0B428324DC /* Debug */,
+				E8BBF2BA9FCD406785D4729F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		4DF78DAFC8C0ADE6A8C68D24 /* XCLocalSwiftPackageReference "../FoodLinkCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../FoodLinkCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		7B24CB2BA4360655B74E8C72 /* FoodLinkCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = FoodLinkCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 5DFC85068B3559943F57E061 /* Project object */;
+}
