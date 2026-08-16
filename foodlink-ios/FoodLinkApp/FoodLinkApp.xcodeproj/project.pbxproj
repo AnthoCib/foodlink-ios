@@ -32,7 +32,7 @@
 		B7FDACC93030FD270053E91E /* PublicarAlimentoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FDACC63030FD270053E91E /* PublicarAlimentoViewController.swift */; };
 		B7FDACCD303102630053E91E /* AlmacenSesionCoreData.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FDACCB303102630053E91E /* AlmacenSesionCoreData.swift */; };
 		B7FDACCE303102630053E91E /* AlmacenPreferenciasUserDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FDACCA303102630053E91E /* AlmacenPreferenciasUserDefaults.swift */; };
-		B7FDACD4303109690053E91E /* IncioDonanteViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FDACD33031095D0053E91E /* IncioDonanteViewController.swift */; };
+		B7FDACD4303109690053E91E /* InicioDonanteViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FDACD33031095D0053E91E /* InicioDonanteViewController.swift */; };
 		B7FFAF2A301E9A84004FB1E3 /* SplashViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FFAF29301E9A84004FB1E3 /* SplashViewController.swift */; };
 		B7FFAF2C301E9DAE004FB1E3 /* OnboardingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FFAF2B301E9DAE004FB1E3 /* OnboardingViewController.swift */; };
 		BB966D202F69685BC875CBAE /* AlmacenSesionKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB89DB13E3940BEB8A545E18 /* AlmacenSesionKeychain.swift */; };
@@ -62,7 +62,7 @@
 		B7FDACC73030FD270053E91E /* SolicitudesRecibidasViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolicitudesRecibidasViewController.swift; sourceTree = "<group>"; };
 		B7FDACCA303102630053E91E /* AlmacenPreferenciasUserDefaults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlmacenPreferenciasUserDefaults.swift; sourceTree = "<group>"; };
 		B7FDACCB303102630053E91E /* AlmacenSesionCoreData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlmacenSesionCoreData.swift; sourceTree = "<group>"; };
-		B7FDACD33031095D0053E91E /* IncioDonanteViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IncioDonanteViewController.swift; sourceTree = "<group>"; };
+		B7FDACD33031095D0053E91E /* InicioDonanteViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InicioDonanteViewController.swift; sourceTree = "<group>"; };
 		B7FFAF29301E9A84004FB1E3 /* SplashViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashViewController.swift; sourceTree = "<group>"; };
 		B7FFAF2B301E9DAE004FB1E3 /* OnboardingViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewController.swift; sourceTree = "<group>"; };
 		DB89DB13E3940BEB8A545E18 /* AlmacenSesionKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlmacenSesionKeychain.swift; sourceTree = "<group>"; };
@@ -125,7 +125,7 @@
 		7A3D1D3D8802D5BE0B803133 /* Controladores */ = {
 			isa = PBXGroup;
 			children = (
-				B7FDACD33031095D0053E91E /* IncioDonanteViewController.swift */,
+				B7FDACD33031095D0053E91E /* InicioDonanteViewController.swift */,
 				B7FDACAE3030DC140053E91E /* ExplorarViewController.swift */,
 				B7AA6F67302D4DFA00973B59 /* InicioReceptorViewController.swift */,
 				B7AA6F61302D3EA000973B59 /* InicioSesionViewController.swift */,
@@ -283,7 +283,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B7FDACD4303109690053E91E /* IncioDonanteViewController.swift in Sources */,
+				B7FDACD4303109690053E91E /* InicioDonanteViewController.swift in Sources */,
 				B7FDACB53030E0C30053E91E /* SolicitarDonacionViewController.swift in Sources */,
 				8AAA2D9CFA1A54F251A978B9 /* AdaptadorCoordenada.swift in Sources */,
 				B7AA6F64302D43DF00973B59 /* AppDependencies.swift in Sources */,
