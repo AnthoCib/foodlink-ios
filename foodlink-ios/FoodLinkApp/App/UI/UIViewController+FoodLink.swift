@@ -29,9 +29,13 @@ extension UIViewController {
             )
             do {
                 try await casoUso.ejecutar()
-                StoryboardRouter.replaceRoot(with: StoryboardID.login, from: self)
+                StoryboardRouter.replaceRootWithLogin(from: self)
             } catch {
-                mostrarAlertaFoodLink(mensaje: error.localizedDescription)
+                if (try? AppDependencies.container.almacenSesion.obtener()) == nil {
+                    StoryboardRouter.replaceRootWithLogin(from: self)
+                } else {
+                    mostrarAlertaFoodLink(mensaje: error.localizedDescription)
+                }
             }
         }
     }

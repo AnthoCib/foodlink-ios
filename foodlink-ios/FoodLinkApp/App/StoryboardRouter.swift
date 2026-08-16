@@ -14,11 +14,43 @@ enum StoryboardRouter {
     }
 
     static func replaceRoot(with storyboardID: String, from source: UIViewController) {
-        let storyboard = UIStoryboard(name: "Main", bundle: nil)
-        let destination = storyboard.instantiateViewController(withIdentifier: storyboardID)
-
         guard let window = currentWindow(from: source) else {
             assertionFailure("No se encontró UIWindow para cambiar la raíz.")
+            return
+        }
+
+        replaceRoot(with: storyboardID, in: window)
+    }
+
+    @MainActor
+    static func replaceRootWithLogin(from source: UIViewController) {
+        guard let window = currentWindow(from: source) else {
+            assertionFailure("No se encontró UIWindow para mostrar el login.")
+            return
+        }
+
+        let login: InicioSesionViewController = instantiate(StoryboardID.login)
+        login.configurar(
+            viewModel: AppDependencies.container.crearInicioSesionViewModel()
+        ) { sesion in
+            replaceRoot(with: rootID(for: sesion), in: window)
+        }
+        replaceRoot(with: login, in: window)
+    }
+
+    static func replaceRoot(with storyboardID: String, in window: UIWindow) {
+        let storyboard = UIStoryboard(name: "Main", bundle: nil)
+        let destination = storyboard.instantiateViewController(withIdentifier: storyboardID)
+        replaceRoot(with: destination, in: window)
+    }
+
+    static func replaceRoot(
+        with destination: UIViewController,
+        in window: UIWindow,
+        animated: Bool = true
+    ) {
+        guard animated else {
+            window.rootViewController = destination
             return
         }
 

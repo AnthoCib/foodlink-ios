@@ -30,7 +30,7 @@ public struct IniciarSesionCasoUso {
     }
 
     public func ejecutar(identificador: String, contrasena: String) async throws -> SesionUsuario {
-        let identificadorLimpio = try Validador.textoNoVacio(identificador, campo: "correo o usuario")
+        let identificadorLimpio = try Validador.correo(identificador)
         _ = try Validador.contrasena(contrasena)
         let sesion = try await repositorio.iniciarSesion(
             identificador: identificadorLimpio,
@@ -51,7 +51,12 @@ public struct CerrarSesionCasoUso {
     }
 
     public func ejecutar() async throws {
-        try await repositorio.cerrarSesion()
+        do {
+            try await repositorio.cerrarSesion()
+        } catch {
+            try almacenSesion.limpiar()
+            throw error
+        }
         try almacenSesion.limpiar()
     }
 }

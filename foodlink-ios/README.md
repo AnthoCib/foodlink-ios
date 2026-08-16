@@ -89,3 +89,11 @@ FoodLinkCore/Sources/FoodLinkCore/Datos/Red/RutasAPI.swift
 ```
 
 Antes de conectar el backend, confirma los nombres definitivos de endpoints y la forma exacta del JSON en Swagger/OpenAPI.
+
+## Credenciales de demostración
+
+Mientras `AppConfig.dataMode` sea `.mock`, utiliza estas cuentas locales. No son
+secretos ni realizan llamadas al backend:
+
+- Receptor: `maria@foodlink.pe` / `Receptor123`
+- Donante: `juan@foodlink.pe` / `Donante123`

@@ -52,30 +52,30 @@ Objetivo mínimo: demostrar dos recorridos estables. El receptor inicia sesión,
 
 ## F1.1 — Conectar Splash con la ruta inicial
 
-- Estado: `PENDIENTE`
-- Archivos: `SplashViewController.swift`, `SplashOnboardingViewModels.swift`, `AutenticacionCasosUso.swift`, `AppDependencies.swift`, `StoryboardRouter.swift`.
+- Estado: `COMPLETADO`
+- Archivos: `SplashViewController.swift`, `SplashOnboardingViewModels.swift`, `AutenticacionCasosUso.swift`, `AppDependencies.swift`, `SceneDelegate.swift`, `CoordinadorAplicacion.swift`, `StoryboardRouter.swift`.
 - Objetivo: sustituir el segue incondicional por resolución basada en preferencias y sesión.
 - Dependencias: F0.3.
 - Criterio de aceptación: Splash abre onboarding, login, receptor o donante según el estado real.
-- Pruebas: cuatro rutas de Core, instalación limpia y sesiones de ambos roles.
+- Pruebas: tests automatizados de onboarding pendiente, login sin sesión y restauración de ambos roles; revisión de inyección desde `SceneDelegate`; build de storyboard/app para simulador con código 0.
 
 ## F1.2 — Completar onboarding mínimo
 
-- Estado: `PENDIENTE`
+- Estado: `COMPLETADO`
 - Archivos: `OnboardingViewController.swift`, `SplashOnboardingViewModels.swift`, `Persistencia/AlmacenPreferenciasUserDefaults.swift`, conexiones existentes del storyboard.
 - Objetivo: usar el ViewModel, continuar/omitir y persistir finalización.
 - Dependencias: F1.1.
 - Criterio de aceptación: onboarding completado no reaparece al relanzar.
-- Pruebas: continuar, omitir, relanzar y borrar datos del simulador.
+- Pruebas: tests de completar las tres páginas y omitir verifican `onboardingCompletado`; resolución posterior con preferencia completada abre login. Outlets/actions existentes verificados mediante inspección y compilación del storyboard.
 
 ## F1.3 — Consolidar login mock y persistencia
 
-- Estado: `PENDIENTE`
-- Archivos: `InicioSesionViewController.swift`, `InicioSesionViewModel.swift`, `RepositorioAutenticacionMock.swift`, `AlmacenSesionCoreData.swift`, `UIViewController+FoodLink.swift`.
+- Estado: `COMPLETADO`
+- Archivos: `InicioSesionViewController.swift`, `InicioSesionViewModel.swift`, `RepositorioAutenticacionMock.swift`, `AutenticacionCasosUso.swift`, `AlmacenSesionCoreData.swift`, `UIViewController+FoodLink.swift`, `AutenticacionTests.swift`, `README.md`.
 - Objetivo: definir accesos receptor/donante, restaurar sesión y limpiar al salir.
 - Dependencias: F1.1.
 - Criterio de aceptación: accesos reproducibles; relanzar conserva rol; logout vuelve a login y elimina sesión.
-- Pruebas: campos inválidos, ambos roles, doble toque, relanzamiento y logout.
+- Pruebas: correo vacío/inválido, contraseña vacía/inválida, credenciales incorrectas, ambos roles, bloqueo de doble autenticación, restauración de ambos roles, logout y ausencia de restauración posterior. Suite completa: 24 tests, 0 fallos; build iOS Simulator: código 0.
 
 ---
 

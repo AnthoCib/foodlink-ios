@@ -12,8 +12,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     ) {
         guard let windowScene = scene as? UIWindowScene else { return }
         let window = UIWindow(windowScene: windowScene)
-        let dependencias = ContenedorDependencias.mocks(onboardingCompletado: true)
-        let coordinador = CoordinadorAplicacion(window: window, dependencias: dependencias)
+        let coordinador = CoordinadorAplicacion(
+            window: window,
+            dependencias: AppDependencies.container
+        )
         self.window = window
         self.coordinador = coordinador
         coordinador.iniciar()

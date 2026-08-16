@@ -11,6 +11,7 @@ import FoodLinkCore
 final class OnboardingViewController: UIViewController {
 
     private var viewModel: OnboardingViewModel?
+    private var alFinalizar: (() -> Void)?
 
     
   
@@ -19,23 +20,27 @@ final class OnboardingViewController: UIViewController {
     @IBOutlet weak var btnOmitir: BotonTexto!
     @IBOutlet weak var btnContinuar: BotonPrimario!
     
-    func configurar(viewModel: OnboardingViewModel) {
+    func configurar(
+        viewModel: OnboardingViewModel,
+        alFinalizar: @escaping () -> Void
+    ) {
         self.viewModel = viewModel
+        self.alFinalizar = alFinalizar
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         configurarInterfaz()
-
-        
-        ///Después, cuando implementes bien CoordinadorAplicacion, puedes volver a validar que el ViewModel exista.
-        
-        /*guard viewModel != nil else {
-            assertionFailure(
-                "OnboardingViewController no recibió su ViewModel"
-            )
+        guard let viewModel else {
+            assertionFailure("OnboardingViewController no recibió su ViewModel.")
             return
-        }*/
+        }
+        viewModel.alCambiarPagina = { [weak self] pagina in
+            self?.actualizarPagina(pagina)
+        }
+        viewModel.alFinalizar = { [weak self] in
+            self?.alFinalizar?()
+        }
     }
 
     private func configurarInterfaz() {
@@ -49,10 +54,19 @@ final class OnboardingViewController: UIViewController {
     }
     
     @IBAction private func tocarContinuar(_ sender: Any) {
-        print("Botón Continuar presionado")
+        viewModel?.siguiente()
     }
     
     @IBAction private func tocarOmitir(_ sender: Any) {
-        print("Botón Omitir presionado")
+        viewModel?.omitir()
+    }
+
+    override func shouldPerformSegue(withIdentifier identifier: String, sender: Any?) -> Bool {
+        false
+    }
+
+    private func actualizarPagina(_ pagina: Int) {
+        let esUltima = pagina == (viewModel?.totalPaginas ?? 1) - 1
+        btnContinuar.configuration?.title = esUltima ? "Empezar" : "Continuar"
     }
 }

@@ -4,8 +4,16 @@ import FoodLinkCore
 
 final class InicioSesionViewController: UIViewController {
 
-    private lazy var viewModel =
-          AppDependencies.container.crearInicioSesionViewModel()
+    private var viewModel: InicioSesionViewModel?
+    private var alIniciarSesion: ((SesionUsuario) -> Void)?
+
+    func configurar(
+        viewModel: InicioSesionViewModel,
+        alIniciarSesion: @escaping (SesionUsuario) -> Void
+    ) {
+        self.viewModel = viewModel
+        self.alIniciarSesion = alIniciarSesion
+    }
 
 
     @IBOutlet weak var txtIdentificador: UITextField!
@@ -34,6 +42,11 @@ final class InicioSesionViewController: UIViewController {
        }
 
        private func configurarBindings() {
+
+           guard let viewModel else {
+               assertionFailure("InicioSesionViewController no recibió su ViewModel.")
+               return
+           }
 
            viewModel.alCambiarEstado = { [weak self] estado in
 
@@ -68,13 +81,15 @@ final class InicioSesionViewController: UIViewController {
                    return
                }
 
-               self.navegarSegunRol(sesion)
+               self.alIniciarSesion?(sesion)
            }
        }
 
        @IBAction func iniciarSesionTocado(_ sender: UIButton) {
 
            view.endEditing(true)
+
+           guard let viewModel else { return }
 
            viewModel.identificador =
                txtIdentificador.text ?? ""
@@ -99,59 +114,4 @@ final class InicioSesionViewController: UIViewController {
            indicadorCarga.stopAnimating()
        }
 
-       private func navegarSegunRol(
-           _ sesion: SesionUsuario
-       ) {
-
-           switch sesion.usuario.rol {
-
-           case .donante:
-               cambiarRaiz(
-                   storyboardID: "donanteTabBar"
-               )
-
-           case .receptor:
-               cambiarRaiz(
-                   storyboardID: "receptorTabBar"
-               )
-
-           case .administrador:
-               mostrarAlertaFoodLink(
-                   titulo: "FoodLink",
-                   mensaje:
-                       "El rol administrador no está disponible en esta aplicación."
-               )
-           }
-       }
-
-       private func cambiarRaiz(
-           storyboardID: String
-       ) {
-
-           let storyboard = UIStoryboard(
-               name: "Main",
-               bundle: nil
-           )
-
-           let destino =
-               storyboard.instantiateViewController(
-                   withIdentifier: storyboardID
-               )
-
-           guard let window = view.window else {
-               return
-           }
-
-           UIView.transition(
-               with: window,
-               duration: 0.25,
-               options: .transitionCrossDissolve,
-               animations: {
-
-                   window.rootViewController = destino
-
-               }
-           )
-       }
-    
 }

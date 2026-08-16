@@ -13,6 +13,7 @@ public final class InicioSesionViewModel {
     public init(casoUso: IniciarSesionCasoUso) { self.casoUso = casoUso }
 
     public func iniciarSesion() async {
+        if case .procesando = estado { return }
         estado = .procesando
         do {
             let sesion = try await casoUso.ejecutar(identificador: identificador, contrasena: contrasena)
