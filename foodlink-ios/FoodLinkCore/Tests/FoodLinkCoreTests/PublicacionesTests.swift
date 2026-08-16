@@ -16,9 +16,10 @@ final class PublicacionesTests: XCTestCase {
     }
 
     func testObtenerDetalleDevuelvePublicacionSeleccionada() async throws {
-        let publicacion = DatosMock.publicaciones[1]
+        let publicaciones = DatosMock.publicaciones
+        let publicacion = publicaciones[1]
         let estado = EstadoFoodLinkMock(
-            publicaciones: DatosMock.publicaciones,
+            publicaciones: publicaciones,
             solicitudes: []
         )
         let casoUso = ObtenerDetallePublicacionCasoUso(
