@@ -4,6 +4,7 @@ import Foundation
 public final class SolicitarDonacionViewModel {
     private let publicacion: PublicacionAlimento
     private let casoUso: CrearSolicitudCasoUso
+    private var enviando = false
 
     public var cantidadTexto = ""
     public var beneficiariosTexto = ""
@@ -19,6 +20,8 @@ public final class SolicitarDonacionViewModel {
     }
 
     public func enviar() async {
+        guard !enviando else { return }
+        enviando = true
         estado = .procesando
         do {
             guard let cantidad = Double(cantidadTexto.replacingOccurrences(of: ",", with: ".")) else {
@@ -35,9 +38,11 @@ public final class SolicitarDonacionViewModel {
                 mensaje: mensaje.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : mensaje
             )
             let creada = try await casoUso.ejecutar(nueva, cantidadDisponible: publicacion.cantidadDisponible)
+            enviando = false
             estado = .completado("Solicitud enviada correctamente.")
             alCrearSolicitud?(creada)
         } catch {
+            enviando = false
             estado = .error(error.localizedDescription)
         }
     }

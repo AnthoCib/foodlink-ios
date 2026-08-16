@@ -83,9 +83,11 @@ final class SolicitarDonacionViewController: UIViewController {
 
           view.endEditing(true)
 
-          // Aquí asignaremos los valores exactos
-          // según las propiedades REALES
-          // de SolicitarDonacionViewModel.
+          guard let viewModel else { return }
+          viewModel.cantidadTexto = txtCantidad.text ?? ""
+          viewModel.beneficiariosTexto = txtBeneficiarios.text ?? ""
+          viewModel.fechaRecojo = dateRecojo.date
+          viewModel.mensaje = txtNotas.text ?? ""
 
           Task {
               await viewModel.enviar()

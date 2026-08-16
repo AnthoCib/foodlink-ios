@@ -159,6 +159,16 @@ estan disponibles.
 
 ---
 
+## Estado real de FASE 3
+
+F3.1, F3.2 y F3.3 quedan `COMPLETADO`: Inicio receptor usa el estado mock
+compartido, Explorar conserva la publicaciÃ³n seleccionada, Detalle transfiere
+la misma publicaciÃ³n al formulario, Solicitar valida y crea la solicitud, y
+Mis solicitudes la muestra en Activas. F3.4 queda `COMPLETADO` como decisiÃ³n
+de alcance: filtros avanzados y mapa no son necesarios para el recorrido
+principal de esta fase. La validaciÃ³n visual completa en Simulator queda
+pendiente; GitHub Actions valida los tests de Core y el build de FoodLinkApp.
+
 # FASE 4 - Flujo Donante
 
 ## F4.1 — Estabilizar Publicar alimento mock

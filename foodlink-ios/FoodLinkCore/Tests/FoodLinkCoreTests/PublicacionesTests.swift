@@ -2,6 +2,34 @@ import XCTest
 @testable import FoodLinkCore
 
 final class PublicacionesTests: XCTestCase {
+    func testListarPublicacionesDisponibles() async throws {
+        let casoUso = BuscarPublicacionesCasoUso(
+            repositorio: RepositorioPublicacionesMock()
+        )
+
+        let resultado = try await casoUso.ejecutar(
+            filtro: FiltroPublicacion()
+        )
+
+        XCTAssertFalse(resultado.isEmpty)
+        XCTAssertTrue(resultado.allSatisfy { $0.estado == .disponible })
+    }
+
+    func testObtenerDetalleDevuelvePublicacionSeleccionada() async throws {
+        let publicacion = DatosMock.publicaciones[1]
+        let estado = EstadoFoodLinkMock(
+            publicaciones: DatosMock.publicaciones,
+            solicitudes: []
+        )
+        let casoUso = ObtenerDetallePublicacionCasoUso(
+            repositorio: RepositorioPublicacionesMock(estado: estado)
+        )
+
+        let resultado = try await casoUso.ejecutar(id: publicacion.id)
+
+        XCTAssertEqual(resultado, publicacion)
+    }
+
     func testBuscarPorTexto() async throws {
         let casoUso = BuscarPublicacionesCasoUso(repositorio: RepositorioPublicacionesMock())
         let resultado = try await casoUso.ejecutar(

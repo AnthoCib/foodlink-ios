@@ -122,7 +122,13 @@ final class DetalleAlimentoViewController: UIViewController {
                )
 
            lblDistrito.text =
-               item.distrito
+               [
+                   item.categoria.nombre,
+                   item.distrito,
+                   item.direccionReferencia ?? ""
+               ]
+               .filter { !$0.isEmpty }
+               .joined(separator: " Â· ")
 
            lblDescripcion.text =
                item.descripcion

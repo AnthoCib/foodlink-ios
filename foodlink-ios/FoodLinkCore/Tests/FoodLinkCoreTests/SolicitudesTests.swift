@@ -25,6 +25,120 @@ final class SolicitudesTests: XCTestCase {
         XCTAssertEqual(creada.estado, .pendiente)
     }
 
+    func testCrearSolicitudRechazaCantidadCero() async throws {
+        let publicacion = DatosMock.publicaciones[0]
+        let casoUso = CrearSolicitudCasoUso(
+            repositorio: RepositorioSolicitudesMock(
+                estado: EstadoFoodLinkMock(
+                    publicaciones: [publicacion],
+                    solicitudes: []
+                )
+            )
+        )
+        let nueva = NuevaSolicitud(
+            publicacionId: publicacion.id,
+            cantidad: 0,
+            beneficiariosEstimados: 1,
+            fechaRecojoPropuesta: Date().addingTimeInterval(3_600),
+            mensaje: nil
+        )
+
+        do {
+            _ = try await casoUso.ejecutar(
+                nueva,
+                cantidadDisponible: publicacion.cantidadDisponible
+            )
+            XCTFail("Una cantidad cero debe rechazarse.")
+        } catch {
+            XCTAssertNotNil(error as? ErrorAplicacion)
+        }
+    }
+
+    func testCrearSolicitudRechazaCantidadNegativa() async throws {
+        let publicacion = DatosMock.publicaciones[0]
+        let casoUso = CrearSolicitudCasoUso(
+            repositorio: RepositorioSolicitudesMock(
+                estado: EstadoFoodLinkMock(
+                    publicaciones: [publicacion],
+                    solicitudes: []
+                )
+            )
+        )
+        let nueva = NuevaSolicitud(
+            publicacionId: publicacion.id,
+            cantidad: -1,
+            beneficiariosEstimados: 1,
+            fechaRecojoPropuesta: Date().addingTimeInterval(3_600),
+            mensaje: nil
+        )
+
+        do {
+            _ = try await casoUso.ejecutar(
+                nueva,
+                cantidadDisponible: publicacion.cantidadDisponible
+            )
+            XCTFail("Una cantidad negativa debe rechazarse.")
+        } catch {
+            XCTAssertNotNil(error as? ErrorAplicacion)
+        }
+    }
+
+    func testCrearSolicitudRechazaCantidadMayorADisponible() async throws {
+        let publicacion = DatosMock.publicaciones[0]
+        let casoUso = CrearSolicitudCasoUso(
+            repositorio: RepositorioSolicitudesMock(
+                estado: EstadoFoodLinkMock(
+                    publicaciones: [publicacion],
+                    solicitudes: []
+                )
+            )
+        )
+        let nueva = NuevaSolicitud(
+            publicacionId: publicacion.id,
+            cantidad: publicacion.cantidadDisponible + 1,
+            beneficiariosEstimados: 1,
+            fechaRecojoPropuesta: Date().addingTimeInterval(3_600),
+            mensaje: nil
+        )
+
+        do {
+            _ = try await casoUso.ejecutar(
+                nueva,
+                cantidadDisponible: publicacion.cantidadDisponible
+            )
+            XCTFail("Una cantidad mayor a la disponible debe rechazarse.")
+        } catch {
+            XCTAssertNotNil(error as? ErrorAplicacion)
+        }
+    }
+
+    func testSolicitudCreadaApareceEnListadoActivoDelMismoRepositorio() async throws {
+        let publicacion = DatosMock.publicaciones[0]
+        let estado = EstadoFoodLinkMock(
+            publicaciones: [publicacion],
+            solicitudes: []
+        )
+        let repositorio = RepositorioSolicitudesMock(estado: estado)
+        let crear = CrearSolicitudCasoUso(repositorio: repositorio)
+        let listar = ListarMisSolicitudesCasoUso(repositorio: repositorio)
+        let nueva = NuevaSolicitud(
+            publicacionId: publicacion.id,
+            cantidad: 2,
+            beneficiariosEstimados: 3,
+            fechaRecojoPropuesta: Date().addingTimeInterval(3_600),
+            mensaje: "Solicitud compartida"
+        )
+
+        let creada = try await crear.ejecutar(
+            nueva,
+            cantidadDisponible: publicacion.cantidadDisponible
+        )
+        let activas = try await listar.ejecutar(segmento: .activas)
+
+        XCTAssertEqual(activas.first?.id, creada.id)
+        XCTAssertEqual(activas.first?.estado, .pendiente)
+    }
+
     func testAceptarSolicitudActualizaEstadoCompartido() async throws {
         let estado = EstadoFoodLinkMock()
         let repositorio = RepositorioSolicitudesMock(estado: estado)
