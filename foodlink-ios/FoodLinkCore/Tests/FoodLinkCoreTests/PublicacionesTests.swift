@@ -2,6 +2,29 @@ import XCTest
 @testable import FoodLinkCore
 
 final class PublicacionesTests: XCTestCase {
+    @MainActor
+    func testDoblePublicacionSoloCreaUna() async throws {
+        let repositorio = RepositorioPublicacionesContador()
+        let viewModel = PublicarAlimentoViewModel(
+            casoUso: PublicarAlimentoCasoUso(repositorio: repositorio)
+        )
+        viewModel.titulo = "Frutas frescas"
+        viewModel.descripcion = "Frutas frescas listas para recoger."
+        viewModel.categoriaId = DatosMock.categoriaFrutas.id
+        viewModel.cantidadTexto = "5"
+        viewModel.unidad = "kg"
+        viewModel.fechaVencimiento = Date().addingTimeInterval(7_200)
+        viewModel.fechaRecojo = Date().addingTimeInterval(3_600)
+        viewModel.direccion = "Ventanilla, Callao"
+        viewModel.coordenada = try Coordenada(latitud: -11.877, longitud: -77.128)
+
+        async let primero: Void = viewModel.publicar()
+        async let segundo: Void = viewModel.publicar()
+        _ = await (primero, segundo)
+
+        XCTAssertEqual(repositorio.intentos, 1)
+    }
+
     func testListarPublicacionesDisponibles() async throws {
         let casoUso = BuscarPublicacionesCasoUso(
             repositorio: RepositorioPublicacionesMock()
@@ -71,5 +94,38 @@ final class PublicacionesTests: XCTestCase {
         ).ejecutar(filtro: FiltroPublicacion())
 
         XCTAssertEqual(listado.first?.id, creada.id)
+    }
+}
+
+private final class RepositorioPublicacionesContador: RepositorioPublicaciones {
+    private(set) var intentos = 0
+
+    func listarCategorias() async throws -> [CategoriaAlimento] { throw ErrorAplicacion.respuestaInvalida }
+    func buscar(filtro: FiltroPublicacion) async throws -> [PublicacionAlimento] { throw ErrorAplicacion.respuestaInvalida }
+    func buscarCercanas(coordenada: Coordenada, radioKm: Double) async throws -> [PublicacionAlimento] { throw ErrorAplicacion.respuestaInvalida }
+    func obtenerDetalle(id: UUID) async throws -> PublicacionAlimento { throw ErrorAplicacion.respuestaInvalida }
+    func obtenerInicioReceptor() async throws -> InicioReceptor { throw ErrorAplicacion.respuestaInvalida }
+    func obtenerInicioDonante() async throws -> InicioDonante { throw ErrorAplicacion.respuestaInvalida }
+
+    func publicar(_ nuevaPublicacion: NuevaPublicacion) async throws -> PublicacionAlimento {
+        intentos += 1
+        try await Task.sleep(nanoseconds: 100_000_000)
+        return PublicacionAlimento(
+            id: UUID(),
+            titulo: nuevaPublicacion.titulo,
+            descripcion: nuevaPublicacion.descripcion,
+            categoria: DatosMock.categoriaFrutas,
+            cantidadTotal: nuevaPublicacion.cantidad,
+            cantidadDisponible: nuevaPublicacion.cantidad,
+            unidad: nuevaPublicacion.unidad,
+            fechaVencimiento: nuevaPublicacion.fechaVencimiento,
+            fechaRecojo: nuevaPublicacion.fechaRecojo,
+            donanteNombre: "Donante actual",
+            donanteTipo: "Persona",
+            distrito: "Ventanilla",
+            direccionReferencia: nuevaPublicacion.direccion,
+            coordenada: nuevaPublicacion.coordenada,
+            estado: .disponible
+        )
     }
 }

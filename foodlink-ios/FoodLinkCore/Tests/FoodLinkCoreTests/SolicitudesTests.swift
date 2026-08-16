@@ -2,6 +2,25 @@ import XCTest
 @testable import FoodLinkCore
 
 final class SolicitudesTests: XCTestCase {
+    @MainActor
+    func testDobleSolicitudSoloCreaUna() async throws {
+        let publicacion = DatosMock.publicaciones[0]
+        let repositorio = RepositorioSolicitudesContador(publicacion: publicacion)
+        let viewModel = SolicitarDonacionViewModel(
+            publicacion: publicacion,
+            casoUso: CrearSolicitudCasoUso(repositorio: repositorio)
+        )
+        viewModel.cantidadTexto = "2"
+        viewModel.beneficiariosTexto = "3"
+        viewModel.fechaRecojo = Date().addingTimeInterval(3_600)
+
+        async let primero: Void = viewModel.enviar()
+        async let segundo: Void = viewModel.enviar()
+        _ = await (primero, segundo)
+
+        XCTAssertEqual(repositorio.intentos, 1)
+    }
+
     func testCrearSolicitudLaAgregaAlEstadoCompartido() async throws {
         let publicacion = DatosMock.publicaciones[0]
         let estado = EstadoFoodLinkMock(publicaciones: [publicacion], solicitudes: [])
@@ -234,4 +253,35 @@ final class SolicitudesTests: XCTestCase {
             XCTAssertNotNil(error as? ErrorAplicacion)
         }
     }
+}
+
+private final class RepositorioSolicitudesContador: RepositorioSolicitudes {
+    private let publicacion: PublicacionAlimento
+    private(set) var intentos = 0
+
+    init(publicacion: PublicacionAlimento) {
+        self.publicacion = publicacion
+    }
+
+    func crear(_ nuevaSolicitud: NuevaSolicitud) async throws -> SolicitudDonacion {
+        intentos += 1
+        try await Task.sleep(nanoseconds: 100_000_000)
+        return SolicitudDonacion(
+            id: UUID(),
+            publicacionId: publicacion.id,
+            publicacionTitulo: publicacion.titulo,
+            solicitanteNombre: "Receptor actual",
+            cantidadSolicitada: nuevaSolicitud.cantidad,
+            unidad: publicacion.unidad,
+            beneficiariosEstimados: nuevaSolicitud.beneficiariosEstimados,
+            fechaRecojoPropuesta: nuevaSolicitud.fechaRecojoPropuesta,
+            estado: .pendiente,
+            fechaCreacion: Date()
+        )
+    }
+
+    func listarMias(segmento: SegmentoSolicitudes) async throws -> [SolicitudDonacion] { throw ErrorAplicacion.respuestaInvalida }
+    func listarRecibidas(pendientes: Bool) async throws -> [SolicitudDonacion] { throw ErrorAplicacion.respuestaInvalida }
+    func aceptar(id: UUID) async throws -> SolicitudDonacion { throw ErrorAplicacion.respuestaInvalida }
+    func rechazar(id: UUID, motivo: String?) async throws -> SolicitudDonacion { throw ErrorAplicacion.respuestaInvalida }
 }

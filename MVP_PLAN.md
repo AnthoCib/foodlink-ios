@@ -369,7 +369,7 @@ del ViewModel/coordinador y requiere confirmación visual en Simulator.
 
 ## F8.1 — Automatizar reglas críticas
 
-- Estado: `PENDIENTE`
+- Estado: `COMPLETADO`
 - Archivos: `FoodLinkCore/Tests/FoodLinkCoreTests/**`.
 - Objetivo: cubrir ruta inicial, solicitud, publicación y respuesta.
 - Dependencias: Fases 1, 3 y 4.
@@ -378,7 +378,7 @@ del ViewModel/coordinador y requiere confirmación visual en Simulator.
 
 ## F8.2 — Guion receptor
 
-- Estado: `PENDIENTE`
+- Estado: `PENDIENTE VALIDACIÓN MAC`
 - Archivos: app y configuración elegida.
 - Objetivo: validar Login → Explorar → Detalle → Solicitar → Mis solicitudes.
 - Dependencias: Fases 1–3 y 7.
@@ -387,7 +387,7 @@ del ViewModel/coordinador y requiere confirmación visual en Simulator.
 
 ## F8.3 — Guion donante
 
-- Estado: `PENDIENTE`
+- Estado: `PENDIENTE VALIDACIÓN MAC`
 - Archivos: app y configuración elegida.
 - Objetivo: validar Login → Publicar → Recibidas → Aceptar/rechazar.
 - Dependencias: Fases 1, 2, 4 y 7.
@@ -396,12 +396,68 @@ del ViewModel/coordinador y requiere confirmación visual en Simulator.
 
 ## F8.4 — Prueba cruzada y fallos
 
-- Estado: `PENDIENTE`
+- Estado: `PENDIENTE VALIDACIÓN MAC`
 - Archivos: estado mock compartido o backend, sesión y servicios.
 - Objetivo: publicar → solicitar → responder → observar estado sin crashes.
 - Dependencias: F8.2, F8.3 y F4.4.
 - Criterio de aceptación: recorrido cruzado y fallos previsibles manejados.
 - Pruebas: logout/login, listas vacías, sesión inválida, sin red y doble toque.
+
+---
+
+## Estado real de FASE 8
+
+### COMPLETADO
+
+- Se auditó estáticamente el arranque, onboarding, login, restauración,
+  logout, rutas por rol, tabs, dependencias compartidas y conexiones del
+  storyboard. No se detectaron regresiones estructurales.
+- El modo oficial sigue siendo `MOCK`. `AppDependencies.mockState` conserva
+  publicaciones y solicitudes durante la ejecución de la app, incluso al
+  cerrar sesión. Logout limpia `SesionUsuario`, pero no reinicializa el estado
+  mock. Al cerrar y volver a abrir la app, el estado mock se reconstruye desde
+  `DatosMock`; no hay persistencia mock entre lanzamientos.
+- La cobertura Core existente y revisada cubre login inválido, cantidades cero,
+  negativas y mayores a la disponibilidad, publicación inválida, respuestas
+  sobre solicitudes pendientes, rechazo con motivo, doble login y segunda
+  resolución. Se añadieron pruebas para impedir doble publicación y doble
+  solicitud.
+- La lista vacía y la lista con datos alternan correctamente en Explorar,
+  Mis solicitudes y Solicitudes recibidas; el contenido elimina el estado
+  vacío antes de mostrarse.
+- No se modificaron Firebase, `ios-ci.yml` ni `Main.storyboard`. La ausencia
+  de `GoogleService-Info.plist` continúa siendo opcional y no bloquea el modo
+  mock.
+
+### PENDIENTE VALIDACIÓN MAC
+
+- Ejecutar en Simulator el recorrido receptor y donante, incluyendo el flujo
+  cruzado completo: publicar, logout, solicitar, logout, aceptar/rechazar y
+  observar el estado actualizado.
+- Comprobar visualmente teclado, scroll, Auto Layout, Safe Area, Tab Bar,
+  alertas, loading, doble toque y estados vacíos.
+- Confirmar el arranque con `GoogleService-Info.plist` en la configuración
+  Firebase real y verificar eventos Analytics sin datos sensibles.
+
+### BLOQUEADO
+
+- Ningún punto de código o de tests está bloqueado. La validación visual
+  requiere acceso a una Mac con Xcode y Simulator.
+
+## Checklist manual en Mac
+
+- [ ] PRUEBA A — Primera instalación: Splash, Onboarding y Login.
+- [ ] PRUEBA B — Donante: Login, Inicio, Publicar y Solicitudes recibidas.
+- [ ] PRUEBA C — Receptor: Login, Explorar, Detalle, Solicitar y Mis solicitudes.
+- [ ] PRUEBA D — Flujo cruzado: donante publica, receptor solicita, donante
+  acepta y receptor observa `Aceptada`.
+- [ ] PRUEBA E — Rechazo: donante rechaza y receptor observa `Rechazada`.
+- [ ] PRUEBA F — Persistencia: cerrar/reabrir y restaurar sesión.
+- [ ] PRUEBA G — Logout: la sesión eliminada no se restaura.
+- [ ] PRUEBA H — UI: teclado, scroll, Auto Layout, Safe Area, Tab Bar,
+  alertas, loading y estados vacíos.
+- [ ] PRUEBA I — Firebase: agregar el plist real, arrancar y verificar eventos
+  Analytics.
 
 ---
 
