@@ -63,6 +63,9 @@ final class CoordinadorAplicacion {
                 with: StoryboardID.donanteTabBar,
                 in: window
             )
+
+        case .rolNoSoportado:
+            manejarRolNoSoportado()
         }
     }
 
@@ -73,7 +76,16 @@ final class CoordinadorAplicacion {
         case .donante:
             mostrar(.inicioDonante)
         case .administrador:
-            mostrar(.inicioSesion)
+            manejarRolNoSoportado()
         }
+    }
+
+    private func manejarRolNoSoportado() {
+        do {
+            try dependencias.almacenSesion.limpiar()
+        } catch {
+            assertionFailure("No se pudo limpiar una sesión con rol no soportado: \(error)")
+        }
+        mostrar(.inicioSesion)
     }
 }

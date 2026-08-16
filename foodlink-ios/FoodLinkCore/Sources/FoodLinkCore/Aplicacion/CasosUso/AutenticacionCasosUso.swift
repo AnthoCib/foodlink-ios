@@ -16,7 +16,14 @@ public struct ResolverRutaInicialCasoUso {
         guard let sesion = try almacenSesion.obtener() else {
             return .inicioSesion
         }
-        return sesion.usuario.rol == .donante ? .inicioDonante : .inicioReceptor
+        switch sesion.usuario.rol {
+        case .donante:
+            return .inicioDonante
+        case .receptor:
+            return .inicioReceptor
+        case .administrador:
+            return .rolNoSoportado
+        }
     }
 }
 

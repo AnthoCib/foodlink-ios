@@ -22,11 +22,11 @@ final class InicioDonanteViewController: UIViewController {
     }
 
     @IBAction func publicarTocado(_ sender: UIButton) {
-        tabBarController?.selectedIndex = 1
+        tabBarController?.selectedIndex = TabIndex.segundo
     }
 
     @IBAction func solicitudesRecibidasTocado(_ sender: Any) {
-        tabBarController?.selectedIndex = 2
+        tabBarController?.selectedIndex = TabIndex.tercero
     }
 
     private func cargarSaludo() {

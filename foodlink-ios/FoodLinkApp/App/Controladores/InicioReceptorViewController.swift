@@ -33,12 +33,12 @@ final class InicioReceptorViewController: UIViewController {
 
     // STORYBOARD ACTION: Explorar alimentos -> Touch Up Inside
     @IBAction func explorarTocado(_ sender: UIButton) {
-        tabBarController?.selectedIndex = 1
+        tabBarController?.selectedIndex = TabIndex.segundo
     }
 
     // STORYBOARD ACTION: Mis solicitudes -> Touch Up Inside
     @IBAction func solicitudesTocado(_ sender: UIButton) {
-        tabBarController?.selectedIndex = 2
+        tabBarController?.selectedIndex = TabIndex.tercero
     }
 
     private func cargarSaludo() {

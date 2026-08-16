@@ -19,6 +19,12 @@ enum StoryboardID {
     static let solicitudesRecibidas = "solicitudesRecibidasVC"
 }
 
+enum TabIndex {
+    static let inicio = 0
+    static let segundo = 1
+    static let tercero = 2
+}
+
 enum SegueID {
     /// Crea estos segues desde el VIEW CONTROLLER (icono amarillo), no desde la celda/botón.
     static let mostrarDetalleAlimento = "showDetalleAlimento"

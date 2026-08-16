@@ -63,6 +63,25 @@ final class AutenticacionTests: XCTestCase {
         XCTAssertEqual(try casoUso.ejecutar(), .inicioDonante)
     }
 
+    func testRutaInicialNoAbreRaizMovilParaAdministrador() throws {
+        let sesion = SesionUsuario(
+            accessToken: "access-token",
+            refreshToken: "refresh-token",
+            usuario: UsuarioResumen(
+                id: UUID(),
+                nombre: "Administrador",
+                correo: "admin@foodlink.test",
+                rol: .administrador
+            )
+        )
+        let casoUso = ResolverRutaInicialCasoUso(
+            almacenSesion: AlmacenSesionMemoria(sesionInicial: sesion),
+            preferencias: AlmacenPreferenciasMemoria(onboardingCompletado: true)
+        )
+
+        XCTAssertEqual(try casoUso.ejecutar(), .rolNoSoportado)
+    }
+
     func testOnboardingOmitidoQuedaCompletado() async {
         let preferencias = AlmacenPreferenciasMemoria(onboardingCompletado: false)
         let viewModel = await OnboardingViewModel(preferencias: preferencias)

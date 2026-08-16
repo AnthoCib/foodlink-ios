@@ -9,4 +9,5 @@ public enum RutaInicial: Equatable {
     case inicioSesion
     case inicioDonante
     case inicioReceptor
+    case rolNoSoportado
 }

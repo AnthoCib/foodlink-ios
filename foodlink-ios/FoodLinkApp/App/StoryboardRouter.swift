@@ -41,6 +41,9 @@ enum StoryboardRouter {
     static func replaceRoot(with storyboardID: String, in window: UIWindow) {
         let storyboard = UIStoryboard(name: "Main", bundle: nil)
         let destination = storyboard.instantiateViewController(withIdentifier: storyboardID)
+        if let tabBarController = destination as? UITabBarController {
+            tabBarController.selectedIndex = TabIndex.inicio
+        }
         replaceRoot(with: destination, in: window)
     }
 

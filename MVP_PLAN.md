@@ -110,6 +110,15 @@ Objetivo mínimo: demostrar dos recorridos estables. El receptor inicia sesión,
 
 ---
 
+## Estado real de FASE 2
+
+F2.1, F2.2 y F2.3 estan implementadas. La composicion de ambas tab bar,
+las rutas de Login/Splash/logout, la seleccion de tabs y la proteccion contra
+roles no soportados quedaron revisadas estaticamente. La ejecucion de `swift
+test`, `xcodebuild` y el recorrido manual queda pendiente en macOS con Xcode,
+porque este checkout se esta validando desde Windows y esas herramientas no
+estan disponibles.
+
 # FASE 3 - Flujo Receptor
 
 ## F3.1 — Reparar Solicitar donación
