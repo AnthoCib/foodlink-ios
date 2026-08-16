@@ -200,9 +200,9 @@ pendiente; GitHub Actions valida los tests de Core y el build de FoodLinkApp.
 
 ## F4.4 — Definir el final demostrable
 
-- Estado: `PENDIENTE`
-- Archivos: documentación de alcance; entrega/reserva solo si se aprueba.
-- Objetivo: decidir si aceptar solicitud cierra el MVP o se exige confirmar entrega.
+- Estado: `COMPLETADO`
+- Archivos: documentación del alcance final del flujo mock.
+- Objetivo: cerrar el MVP cuando el receptor observa el estado actualizado tras la respuesta del donante.
 - Dependencias: requisito académico y F4.3.
 - Criterio de aceptación: final aprobado y guion coherente.
 - Pruebas: recorrido completo hasta el punto acordado.
@@ -216,9 +216,15 @@ del formulario, usa las categorÃ­as del catÃ¡logo mock, evita doble toque y
 guarda publicaciones disponibles en el estado compartido. Las solicitudes
 recibidas se filtran por publicaciones conocidas, permiten aceptar/rechazar,
 guardan el motivo de rechazo y bloquean una segunda resoluciÃ³n. Inicio donante
-usa los conteos actuales del estado compartido. F4.4 queda `PENDIENTE` porque
-la definiciÃ³n del final demostrable requiere una decisiÃ³n de alcance posterior.
-La validaciÃ³n visual en Simulator y GitHub Actions queda pendiente.
+usa los conteos actuales del estado compartido. F4.4 queda `COMPLETADO`: el punto
+final demostrable del MVP es donante publica → receptor ve la publicación → receptor
+solicita → donante recibe y acepta o rechaza → receptor observa el estado actualizado.
+FASE 4 fue validada por GitHub Actions en runner macOS: tests de FoodLinkCore y
+compilación de FoodLinkApp para iOS Simulator en estado PASS.
+
+Quedan fuera de este MVP y se documentan como mejoras futuras: confirmación física
+de entrega, código QR, firma, código de entrega, chat, tracking posterior y cierre
+logístico de la donación.
 
 # FASE 5 - Backend
 
