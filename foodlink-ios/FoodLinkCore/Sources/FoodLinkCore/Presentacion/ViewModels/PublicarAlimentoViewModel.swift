@@ -4,6 +4,7 @@ import Foundation
 public final class PublicarAlimentoViewModel {
 
     private let casoUso: PublicarAlimentoCasoUso
+    private var publicando = false
 
     public var titulo = ""
     public var descripcion = ""
@@ -68,6 +69,8 @@ public final class PublicarAlimentoViewModel {
     // MARK: - Publicar
 
     public func publicar() async {
+        guard !publicando else { return }
+        publicando = true
 
         estado = .procesando
 
@@ -173,9 +176,11 @@ public final class PublicarAlimentoViewModel {
             )
 
             alPublicar?(creada)
+            publicando = false
 
         } catch {
 
+            publicando = false
             estado = .error(
                 error.localizedDescription
             )

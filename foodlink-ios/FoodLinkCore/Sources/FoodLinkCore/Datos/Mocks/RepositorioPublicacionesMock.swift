@@ -92,13 +92,13 @@ public final class RepositorioPublicacionesMock:
         _ nuevaPublicacion: NuevaPublicacion
     ) async throws -> PublicacionAlimento {
 
-        let categoria =
-            DatosMock.categorias.first(
-                where: {
-                    $0.id == nuevaPublicacion.categoriaId
-                }
+        guard let categoria = DatosMock.categorias.first(
+            where: { $0.id == nuevaPublicacion.categoriaId }
+        ) else {
+            throw ErrorAplicacion.validacion(
+                "La categorÃ­a seleccionada no existe."
             )
-            ?? DatosMock.categoriaComidas
+        }
 
         let creada = PublicacionAlimento(
             id: UUID(),
@@ -120,7 +120,7 @@ public final class RepositorioPublicacionesMock:
             coordenada:
                 nuevaPublicacion.coordenada,
             distanciaKilometros: 0,
-            estado: .pendienteRevision
+            estado: .disponible
         )
 
         estado.publicaciones.insert(

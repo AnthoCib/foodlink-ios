@@ -62,5 +62,13 @@ final class PublicacionesTests: XCTestCase {
         XCTAssertEqual(estado.publicaciones.count, 1)
         XCTAssertEqual(estado.publicaciones.first?.id, creada.id)
         XCTAssertEqual(creada.titulo, nueva.titulo)
+        XCTAssertEqual(creada.categoria.id, DatosMock.categoriaFrutas.id)
+        XCTAssertEqual(creada.estado, .disponible)
+
+        let listado = try await BuscarPublicacionesCasoUso(
+            repositorio: repositorio
+        ).ejecutar(filtro: FiltroPublicacion())
+
+        XCTAssertEqual(listado.first?.id, creada.id)
     }
 }

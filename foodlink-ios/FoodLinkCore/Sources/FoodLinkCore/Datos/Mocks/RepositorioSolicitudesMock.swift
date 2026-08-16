@@ -102,10 +102,16 @@ public final class RepositorioSolicitudesMock:
         pendientes: Bool
     ) async throws -> [SolicitudDonacion] {
 
-        estado.solicitudes.filter {
-            pendientes
-            ? $0.estado == .pendiente
-            : $0.estado != .pendiente
+        let publicacionesConocidas = Set(estado.publicaciones.map(\.id))
+
+        return estado.solicitudes.filter { solicitud in
+            guard publicacionesConocidas.contains(solicitud.publicacionId) else {
+                return false
+            }
+
+            return pendientes
+                ? solicitud.estado == .pendiente
+                : solicitud.estado != .pendiente
         }
     }
 
@@ -115,7 +121,8 @@ public final class RepositorioSolicitudesMock:
 
         try cambiarEstado(
             id: id,
-            estadoNuevo: .aceptada
+            estadoNuevo: .aceptada,
+            motivo: nil
         )
     }
 
@@ -126,13 +133,15 @@ public final class RepositorioSolicitudesMock:
 
         try cambiarEstado(
             id: id,
-            estadoNuevo: .rechazada
+            estadoNuevo: .rechazada,
+            motivo: motivo
         )
     }
 
     private func cambiarEstado(
         id: UUID,
-        estadoNuevo: EstadoSolicitud
+        estadoNuevo: EstadoSolicitud,
+        motivo: String?
     ) throws -> SolicitudDonacion {
 
         guard let indice =
@@ -147,6 +156,12 @@ public final class RepositorioSolicitudesMock:
 
         let actual =
             estado.solicitudes[indice]
+
+        guard actual.estado == .pendiente else {
+            throw ErrorAplicacion.validacion(
+                "La solicitud ya fue resuelta."
+            )
+        }
 
         let actualizada = SolicitudDonacion(
             id: actual.id,
@@ -165,7 +180,9 @@ public final class RepositorioSolicitudesMock:
             beneficiariosEstimados:
                 actual.beneficiariosEstimados,
             mensaje:
-                actual.mensaje,
+                estadoNuevo == .rechazada
+                    ? motivo ?? actual.mensaje
+                    : actual.mensaje,
             fechaRecojoPropuesta:
                 actual.fechaRecojoPropuesta,
             estado:

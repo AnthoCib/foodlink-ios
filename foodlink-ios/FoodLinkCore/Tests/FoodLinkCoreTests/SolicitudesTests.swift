@@ -174,5 +174,64 @@ final class SolicitudesTests: XCTestCase {
             estado.solicitudes.first(where: { $0.id == pendiente.id })?.estado,
             .rechazada
         )
+        XCTAssertEqual(
+            estado.solicitudes.first(where: { $0.id == pendiente.id })?.mensaje,
+            "No hay disponibilidad suficiente."
+        )
+    }
+
+    func testSolicitudVisibleParaDonanteYEstadoActualizadoParaReceptor() async throws {
+        let publicacion = DatosMock.publicaciones[0]
+        let estado = EstadoFoodLinkMock(
+            publicaciones: [publicacion],
+            solicitudes: []
+        )
+        let repositorio = RepositorioSolicitudesMock(estado: estado)
+        let crear = CrearSolicitudCasoUso(repositorio: repositorio)
+        let listarDonante = ListarSolicitudesRecibidasCasoUso(repositorio: repositorio)
+        let listarReceptor = ListarMisSolicitudesCasoUso(repositorio: repositorio)
+        let nueva = NuevaSolicitud(
+            publicacionId: publicacion.id,
+            cantidad: 3,
+            beneficiariosEstimados: 5,
+            fechaRecojoPropuesta: Date().addingTimeInterval(3_600),
+            mensaje: nil
+        )
+
+        let creada = try await crear.ejecutar(
+            nueva,
+            cantidadDisponible: publicacion.cantidadDisponible
+        )
+        let recibidas = try await listarDonante.ejecutar(pendientes: true)
+
+        XCTAssertEqual(recibidas.first?.id, creada.id)
+
+        _ = try await ResponderSolicitudCasoUso(repositorio: repositorio)
+            .aceptar(id: creada.id)
+
+        let visibles = try await listarReceptor.ejecutar(segmento: .activas)
+        XCTAssertEqual(visibles.first?.id, creada.id)
+        XCTAssertEqual(visibles.first?.estado, .aceptada)
+    }
+
+    func testNoPermiteResolverNuevamenteUnaSolicitudResuelta() async throws {
+        let estado = EstadoFoodLinkMock()
+        let repositorio = RepositorioSolicitudesMock(estado: estado)
+        let pendiente = try XCTUnwrap(
+            estado.solicitudes.first(where: { $0.estado == .pendiente })
+        )
+        let casoUso = ResponderSolicitudCasoUso(repositorio: repositorio)
+
+        _ = try await casoUso.aceptar(id: pendiente.id)
+
+        do {
+            _ = try await casoUso.rechazar(
+                id: pendiente.id,
+                motivo: "Ya fue aceptada."
+            )
+            XCTFail("Una solicitud resuelta no debe poder resolverse otra vez.")
+        } catch {
+            XCTAssertNotNil(error as? ErrorAplicacion)
+        }
     }
 }

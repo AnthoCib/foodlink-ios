@@ -39,7 +39,7 @@ final class InicioDonanteViewController: UIViewController {
             guard let self else { return }
             switch estado {
             case .exito(let data):
-                lblPublicaciones.text = "\(data.impacto.donaciones)"
+                lblPublicaciones.text = "\(data.donacionesRecientes.count)"
                 lblSolicitudesPendientes.text = "\(data.solicitudesPendientes)"
             case .error(let mensaje):
                 mostrarAlertaFoodLink(mensaje: mensaje)

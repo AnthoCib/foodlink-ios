@@ -24,6 +24,16 @@ public enum DatosMock {
         [categoriaPanaderia, categoriaComidas, categoriaFrutas]
     }
 
+    public static let unidades = [
+        "unidades",
+        "kg",
+        "gramos",
+        "litros",
+        "porciones",
+        "cajas",
+        "paquetes"
+    ]
+
     public static var publicaciones: [PublicacionAlimento] {
         let ahora = Date()
         let coordenada1 = try? Coordenada(latitud: -11.8775, longitud: -77.0711)

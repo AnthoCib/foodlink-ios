@@ -32,87 +32,9 @@ final class PublicarAlimentoViewController: UIViewController {
 
       // MARK: - Datos temporales MVP
 
-      private struct CategoriaMVP {
-          let nombre: String
-          let id: UUID
-      }
+      private let categorias: [CategoriaAlimento] = DatosMock.categorias
 
-      private let categorias: [CategoriaMVP] = [
-
-          CategoriaMVP(
-              nombre: "Panadería",
-              id: UUID(
-                  uuidString:
-                      "10000000-0000-0000-0000-000000000001"
-              )!
-          ),
-
-          CategoriaMVP(
-              nombre: "Frutas y verduras",
-              id: UUID(
-                  uuidString:
-                      "10000000-0000-0000-0000-000000000002"
-              )!
-          ),
-
-          CategoriaMVP(
-              nombre: "Alimentos preparados",
-              id: UUID(
-                  uuidString:
-                      "10000000-0000-0000-0000-000000000003"
-              )!
-          ),
-
-          CategoriaMVP(
-              nombre: "Lácteos",
-              id: UUID(
-                  uuidString:
-                      "10000000-0000-0000-0000-000000000004"
-              )!
-          ),
-
-          CategoriaMVP(
-              nombre: "Carnes",
-              id: UUID(
-                  uuidString:
-                      "10000000-0000-0000-0000-000000000005"
-              )!
-          ),
-
-          CategoriaMVP(
-              nombre: "Cereales y menestras",
-              id: UUID(
-                  uuidString:
-                      "10000000-0000-0000-0000-000000000006"
-              )!
-          ),
-
-          CategoriaMVP(
-              nombre: "Bebidas",
-              id: UUID(
-                  uuidString:
-                      "10000000-0000-0000-0000-000000000007"
-              )!
-          ),
-
-          CategoriaMVP(
-              nombre: "Otros",
-              id: UUID(
-                  uuidString:
-                      "10000000-0000-0000-0000-000000000008"
-              )!
-          )
-      ]
-
-      private let unidades = [
-          "unidades",
-          "kg",
-          "gramos",
-          "litros",
-          "porciones",
-          "cajas",
-          "paquetes"
-      ]
+      private let unidades = DatosMock.unidades
 
 
       // MARK: - Ciclo de vida

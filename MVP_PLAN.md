@@ -209,6 +209,17 @@ pendiente; GitHub Actions valida los tests de Core y el build de FoodLinkApp.
 
 ---
 
+## Estado real de FASE 4
+
+F4.1, F4.2 y F4.3 quedan `COMPLETADO`: Publicar alimento copia los campos
+del formulario, usa las categorÃ­as del catÃ¡logo mock, evita doble toque y
+guarda publicaciones disponibles en el estado compartido. Las solicitudes
+recibidas se filtran por publicaciones conocidas, permiten aceptar/rechazar,
+guardan el motivo de rechazo y bloquean una segunda resoluciÃ³n. Inicio donante
+usa los conteos actuales del estado compartido. F4.4 queda `PENDIENTE` porque
+la definiciÃ³n del final demostrable requiere una decisiÃ³n de alcance posterior.
+La validaciÃ³n visual en Simulator y GitHub Actions queda pendiente.
+
 # FASE 5 - Backend
 
 ## F5.1 — Auditar contrato real
