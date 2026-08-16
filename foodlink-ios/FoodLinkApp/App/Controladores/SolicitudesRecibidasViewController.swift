@@ -9,6 +9,7 @@ final class SolicitudesRecibidasViewController: UIViewController {
 
     private lazy var viewModel = AppDependencies.container.crearSolicitudesRecibidasViewModel()
     private var items: [SolicitudDonacion] = []
+    private var respondiendo = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -39,9 +40,12 @@ final class SolicitudesRecibidasViewController: UIViewController {
             case .exito(let solicitudes):
                 indicadorCarga.stopAnimating()
                 items = solicitudes
+                actualizarEstadoVacio()
                 tableView.reloadData()
             case .error(let mensaje):
                 indicadorCarga.stopAnimating()
+                items = []
+                actualizarEstadoVacio()
                 mostrarAlertaFoodLink(mensaje: mensaje)
             case .inactivo:
                 break
@@ -49,6 +53,9 @@ final class SolicitudesRecibidasViewController: UIViewController {
         }
 
         viewModel.alMostrarMensaje = { [weak self] mensaje in
+            self?.respondiendo = false
+            self?.indicadorCarga.stopAnimating()
+            self?.tableView.isUserInteractionEnabled = true
             if mensaje.hasPrefix("Solicitud aceptada") {
                 AnalyticsFoodLink.registrarSolicitudAceptada()
             } else if mensaje.hasPrefix("Solicitud rechazada") {
@@ -58,7 +65,26 @@ final class SolicitudesRecibidasViewController: UIViewController {
         }
     }
 
+    private func actualizarEstadoVacio() {
+        guard items.isEmpty else {
+            tableView.backgroundView = nil
+            return
+        }
+
+        let mensaje = UILabel()
+        mensaje.text = "No hay solicitudes recibidas por el momento."
+        mensaje.textColor = .secondaryLabel
+        mensaje.textAlignment = .center
+        mensaje.numberOfLines = 0
+        mensaje.font = .preferredFont(forTextStyle: .body)
+        tableView.backgroundView = mensaje
+    }
+
     private func aceptar(_ item: SolicitudDonacion) {
+        guard !respondiendo else { return }
+        respondiendo = true
+        indicadorCarga.startAnimating()
+        tableView.isUserInteractionEnabled = false
         Task { await viewModel.aceptar(id: item.id) }
     }
 
@@ -72,6 +98,10 @@ final class SolicitudesRecibidasViewController: UIViewController {
         alerta.addAction(UIAlertAction(title: "Cancelar", style: .cancel))
         alerta.addAction(UIAlertAction(title: "Rechazar", style: .destructive) { [weak self] _ in
             guard let self else { return }
+            guard !self.respondiendo else { return }
+            self.respondiendo = true
+            self.indicadorCarga.startAnimating()
+            self.tableView.isUserInteractionEnabled = false
             Task {
                 await self.viewModel.rechazar(
                     id: item.id,
@@ -92,6 +122,7 @@ extension SolicitudesRecibidasViewController: UITableViewDataSource, UITableView
         var content = cell.defaultContentConfiguration()
         content.text = item.solicitanteNombre
         content.secondaryText = "\(item.publicacionTitulo) · \(item.cantidadSolicitada.formatted()) \(item.unidad) · \(item.estado.rawValue)"
+        content.secondaryText = "\(item.publicacionTitulo) - \(item.cantidadSolicitada.formatted()) \(item.unidad) - \(textoEstado(item.estado))"
         cell.contentConfiguration = content
         return cell
     }
@@ -101,7 +132,7 @@ extension SolicitudesRecibidasViewController: UITableViewDataSource, UITableView
         trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
     ) -> UISwipeActionsConfiguration? {
         let item = items[indexPath.row]
-        guard item.estado == .pendiente else { return nil }
+        guard item.estado == .pendiente, !respondiendo else { return nil }
 
         let aceptar = UIContextualAction(style: .normal, title: "Aceptar") { [weak self] _, _, completion in
             self?.aceptar(item)
@@ -114,5 +145,15 @@ extension SolicitudesRecibidasViewController: UITableViewDataSource, UITableView
             completion(true)
         }
         return UISwipeActionsConfiguration(actions: [rechazar, aceptar])
+    }
+
+    private func textoEstado(_ estado: EstadoSolicitud) -> String {
+        switch estado {
+        case .pendiente: return "Pendiente"
+        case .aceptada: return "Aceptada"
+        case .rechazada: return "Rechazada"
+        case .cancelada: return "Cancelada"
+        case .expirada: return "Expirada"
+        }
     }
 }

@@ -45,6 +45,21 @@ final class ExplorarViewController: UIViewController {
 
     // MARK: - Bindings
 
+    private func actualizarEstadoVacio() {
+        guard items.isEmpty else {
+            tableView.backgroundView = nil
+            return
+        }
+
+        let mensaje = UILabel()
+        mensaje.text = "No hay alimentos disponibles por el momento."
+        mensaje.textColor = .secondaryLabel
+        mensaje.textAlignment = .center
+        mensaje.numberOfLines = 0
+        mensaje.font = .preferredFont(forTextStyle: .body)
+        tableView.backgroundView = mensaje
+    }
+
     private func configurarBindings() {
 
         viewModel.alCambiarEstado = { [weak self] estado in
@@ -64,21 +79,23 @@ final class ExplorarViewController: UIViewController {
                 indicadorCarga.stopAnimating()
 
                 items = publicaciones
+                actualizarEstadoVacio()
 
-                print("================================")
                 print("📱 EXPLORAR RECIBIÓ \(publicaciones.count) PUBLICACIONES")
 
                 publicaciones.forEach {
                     print("• \($0.titulo) - \($0.id)")
                 }
 
-                print("================================")
 
                 tableView.reloadData()
 
             case .error(let mensaje):
 
                 indicadorCarga.stopAnimating()
+
+                items = []
+                actualizarEstadoVacio()
 
                 mostrarAlertaFoodLink(
                     mensaje: mensaje

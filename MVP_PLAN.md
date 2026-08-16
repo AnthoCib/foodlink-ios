@@ -318,7 +318,7 @@ sin ese archivo porque la inicialización es opcional.
 
 ## F7.1 — Sincronizar contrato e IDs
 
-- Estado: `PENDIENTE`
+- Estado: `COMPLETADO`
 - Archivos: `StoryboardContract.swift`, `StoryboardRouter.swift`, `Main.storyboard`.
 - Objetivo: centralizar `irAOnboarding`/`irALogin` y evitar segues relevantes anónimos.
 - Dependencias: Fases 1 y 2.
@@ -327,7 +327,7 @@ sin ese archivo porque la inicialización es opcional.
 
 ## F7.2 — Verificar conexiones y estados visuales
 
-- Estado: `PENDIENTE`
+- Estado: `EN PROGRESO`
 - Archivos: ViewControllers incluidos, componentes y `Main.storyboard` mediante conexiones manuales puntuales.
 - Objetivo: validar outlets/actions/celdas/segues y mostrar carga, vacío, error y éxito.
 - Dependencias: Fases 1–4.
@@ -336,7 +336,7 @@ sin ese archivo porque la inicialización es opcional.
 
 ## F7.3 — Resolver shells y layout
 
-- Estado: `PENDIENTE`
+- Estado: `EN PROGRESO`
 - Archivos: `ControladoresStoryboard.swift`, ViewModels secundarios, storyboard, componentes/assets.
 - Objetivo: implementar solo shells aprobados y garantizar layout en el iPhone de exposición.
 - Dependencias: F3.4, F6.1 y F7.2.
@@ -344,6 +344,26 @@ sin ese archivo porque la inicialización es opcional.
 - Pruebas: recorrido visible, Auto Layout, teclado, scroll y capturas.
 
 ---
+
+## Estado real de FASE 7
+
+COMPLETADO de forma verificable estáticamente: las escenas del MVP conservan
+sus clases, módulos, IDs, outlets, acciones y relaciones; no se detectaron
+destinos de segue rotos ni IDs de storyboard duplicados. Se revisaron Splash,
+Onboarding, Login, ambas tab bars y los recorridos receptor/donante. Se
+agregaron estados vacíos para Explorar, Mis solicitudes y Solicitudes recibidas,
+se hicieron más legibles los estados de solicitudes y se bloqueó la interacción
+durante aceptar/rechazar.
+
+PENDIENTE DE VALIDACIÓN MANUAL EN MAC: comprobar el layout real, tamaños de
+texto, teclado, scroll, contraste, funcionamiento visual de los botones,
+transiciones, tab bars, estados vacíos y carga en Simulator. La ausencia de
+`GoogleService-Info.plist` no afecta el arranque ni el modo MOCK.
+
+`Main.storyboard` y `LaunchScreen.storyboard` no fueron modificados. Los dos
+segues de onboarding que también están conectados a botones permanecen
+bloqueados por `shouldPerformSegue`; la navegación efectiva sigue siendo la
+del ViewModel/coordinador y requiere confirmación visual en Simulator.
 
 # FASE 8 - Pruebas
 

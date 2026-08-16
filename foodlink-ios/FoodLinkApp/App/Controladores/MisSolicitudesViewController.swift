@@ -43,14 +43,34 @@ final class MisSolicitudesViewController: UIViewController {
             case .exito(let solicitudes):
                 indicadorCarga.stopAnimating()
                 items = solicitudes
+                actualizarEstadoVacio()
                 tableView.reloadData()
             case .error(let mensaje):
                 indicadorCarga.stopAnimating()
+                items = []
+                actualizarEstadoVacio()
                 mostrarAlertaFoodLink(mensaje: mensaje)
             case .inactivo:
                 break
             }
         }
+    }
+
+    private func actualizarEstadoVacio() {
+        // El texto final se establece debajo para mantener el mensaje legible en cualquier consola.
+        guard items.isEmpty else {
+            tableView.backgroundView = nil
+            return
+        }
+
+        let mensaje = UILabel()
+        mensaje.text = "Aun no tienes solicitudes."
+        mensaje.text = "Aún no tienes solicitudes."
+        mensaje.textColor = .secondaryLabel
+        mensaje.textAlignment = .center
+        mensaje.numberOfLines = 0
+        mensaje.font = .preferredFont(forTextStyle: .body)
+        tableView.backgroundView = mensaje
     }
 }
 
@@ -63,7 +83,20 @@ extension MisSolicitudesViewController: UITableViewDataSource {
         var content = cell.defaultContentConfiguration()
         content.text = item.publicacionTitulo
         content.secondaryText = "\(item.cantidadSolicitada.formatted()) \(item.unidad) · \(item.estado.rawValue)"
+        content.secondaryText = "\(item.cantidadSolicitada.formatted()) \(item.unidad) - \(textoEstado(item.estado))"
         cell.contentConfiguration = content
         return cell
+    }
+}
+
+private extension MisSolicitudesViewController {
+    func textoEstado(_ estado: EstadoSolicitud) -> String {
+        switch estado {
+        case .pendiente: return "Pendiente"
+        case .aceptada: return "Aceptada"
+        case .rechazada: return "Rechazada"
+        case .cancelada: return "Cancelada"
+        case .expirada: return "Expirada"
+        }
     }
 }
