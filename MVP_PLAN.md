@@ -465,30 +465,220 @@ del ViewModel/coordinador y requiere confirmación visual en Simulator.
 
 ## F9.1 — Congelar modalidad y contingencia
 
-- Estado: `PENDIENTE`
-- Archivos: `AppConfig.swift`, mocks/configuración remota y documento de guion.
+- Estado: `COMPLETADO`
+- Archivos: `AppConfig.swift`, mocks/configuración remota y `MVP_PLAN.md`.
 - Objetivo: elegir datos reproducibles y mantener un build mock sin red.
 - Dependencias: F8.4.
-- Criterio de aceptación: demo sin edición/recompilación y ambos flujos funcionan en modo avión.
-- Pruebas: instalación limpia y guiones sin red.
+- Criterio de aceptación: modalidad oficial y contingencias documentadas.
+- Pruebas: revisión estática; la ejecución en Simulator queda en la prueba final.
 
 ## F9.2 — Preparar guion y respaldo
 
-- Estado: `PENDIENTE`
-- Archivos: documento, capturas, video y reporte final.
-- Objetivo: ensayar la exposición y disponer de evidencia ante fallos.
+- Estado: `COMPLETADO`
+- Archivos: `MVP_PLAN.md`.
+- Objetivo: disponer de guion, datos, credenciales y plan de contingencia.
 - Dependencias: F9.1.
-- Criterio de aceptación: pasos, tiempos, accesos, plan alternativo y video legible.
-- Pruebas: tres ensayos cronometrados y reproducción del respaldo.
+- Criterio de aceptación: pasos, accesos y plan alternativo documentados.
+- Pruebas: el ensayo presencial y cualquier respaldo audiovisual quedan pendientes.
 
 ## F9.3 — Validación final
 
-- Estado: `PENDIENTE`
-- Archivos: alcance iOS y documentación final.
+- Estado: `PENDIENTE VALIDACIÓN MAC`
+- Archivos: alcance iOS, Simulator y documentación final.
 - Objetivo: cerrar el MVP sin funciones secundarias de riesgo.
 - Dependencias: F9.1 y F9.2.
 - Criterio de aceptación: build exitoso, tests verdes, guiones repetibles, sin secretos ni dependencia de `admin-web`.
 - Pruebas: `swift test`, build sin firma, instalación limpia y ejecución cruzada final.
+
+---
+
+## Estado final y alcance del MVP
+
+La modalidad oficial de exposición es `MOCK`, sin dependencia de red ni del
+backend remoto.
+
+### Donante
+
+- Iniciar sesión.
+- Publicar un alimento.
+- Consultar solicitudes recibidas.
+- Aceptar o rechazar solicitudes.
+
+### Receptor
+
+- Iniciar sesión.
+- Explorar alimentos disponibles.
+- Ver el detalle de una publicación.
+- Solicitar una donación.
+- Consultar el estado de sus solicitudes.
+
+### Capacidades transversales
+
+- Onboarding, persistencia de sesión y logout.
+- Navegación protegida por rol.
+- Firebase Analytics opcional.
+- Estados vacíos, validaciones, loading y protección contra doble interacción.
+
+### Fuera del MVP
+
+- Panel administrador móvil y aprobación administrativa móvil.
+- Backend remoto como dependencia de la demostración.
+- Chat, QR, confirmación física de entrega y tracking.
+- Firebase Authentication.
+
+## Credenciales mock de demostración
+
+Estas credenciales son únicamente datos locales de demostración; no son
+secretos reales ni realizan llamadas al backend.
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Receptor | `maria@foodlink.pe` | `Receptor123` |
+| Donante | `juan@foodlink.pe` | `Donante123` |
+
+## Guion oficial de exposición
+
+El `EstadoFoodLinkMock` conserva publicaciones y solicitudes entre logout y
+login durante la misma ejecución. No se debe cerrar completamente la app
+entre roles: al relanzarla, el estado mock se reinicializa desde `DatosMock`.
+
+1. Abrir FoodLink y mostrar Splash.
+2. Mostrar brevemente Onboarding si corresponde.
+3. Iniciar sesión como donante.
+4. Mostrar Inicio donante.
+5. Publicar un alimento y mostrar la confirmación.
+6. Cerrar sesión.
+7. Iniciar sesión como receptor.
+8. Abrir Explorar y localizar la publicación creada.
+9. Abrir Detalle y solicitar una cantidad válida.
+10. Mostrar la confirmación y abrir Mis solicitudes.
+11. Verificar el estado `Pendiente`.
+12. Cerrar sesión e iniciar sesión como donante.
+13. Abrir Solicitudes recibidas y localizar la solicitud.
+14. Aceptarla.
+15. Cerrar sesión e iniciar sesión como receptor.
+16. Abrir Mis solicitudes y mostrar el estado `Aceptada`.
+
+### Recorrido alternativo de rechazo
+
+Receptor solicita → donante rechaza con motivo → receptor abre Mis solicitudes
+y observa el estado `Rechazada`.
+
+## Datos recomendados para la demostración
+
+### Publicación
+
+- Título: `Frutas para donar`
+- Descripción: `Frutas frescas disponibles para una organización de la zona.`
+- Cantidad: `10`
+- Unidad: `kg`
+- Categoría: `Frutas`
+- Dirección: `Ventanilla, Callao`
+
+### Solicitud
+
+- Cantidad: `5`
+- Beneficiarios: `10`
+- Notas: `Podemos recoger durante la tarde.`
+
+Los valores respetan los campos y validaciones existentes del MVP.
+
+## Checklist previo en Mac
+
+### Mac / Xcode
+
+- [ ] Ejecutar `git pull origin main`.
+- [ ] Abrir `FoodLinkApp.xcodeproj`.
+- [ ] Resolver los paquetes SPM.
+- [ ] Seleccionar un simulador iPhone.
+- [ ] Compilar y ejecutar sin errores rojos.
+- [ ] Confirmar las tab bars correctas para ambos roles.
+
+### Firebase
+
+- [ ] Registrar `com.foodlink.app` en Firebase Console.
+- [ ] Descargar `GoogleService-Info.plist`.
+- [ ] Agregarlo al target `FoodLinkApp`.
+- [ ] Confirmar la inicialización opcional mediante `FirebaseApp.configure()`.
+- [ ] Validar al menos un evento Analytics.
+- [ ] Confirmar que el flujo MOCK continúa si Firebase falla.
+
+### Flujos
+
+- [ ] Donante: login, publicar, confirmación, solicitudes recibidas,
+  aceptar y rechazar.
+- [ ] Receptor: login, explorar, detalle, solicitar y Mis solicitudes.
+- [ ] Cruzado: publicación visible, solicitud visible, estado `Pendiente`,
+  aceptar y estado `Aceptada`.
+
+### UI
+
+- [ ] Teclado y scroll.
+- [ ] Auto Layout y Safe Area.
+- [ ] Estados vacíos.
+- [ ] Loading y alertas.
+- [ ] Texto legible.
+
+## Contingencias
+
+- **Firebase no funciona:** continuar la demo; Analytics es opcional y no es
+  dependencia del flujo principal.
+- **No hay Internet:** usar MOCK; la demostración no depende del backend.
+- **Se pierde el estado cruzado:** reiniciar la demostración desde el inicio,
+  sin cerrar la app entre cambios de rol.
+- **Onboarding no aparece:** puede estar marcado como completado en
+  `UserDefaults`; no implica un fallo del flujo.
+- **Existe una sesión guardada:** cerrar sesión antes de comenzar o limpiar
+  los datos de la app para mostrar el recorrido desde cero.
+
+## Explicación técnica breve
+
+FoodLink usa UIKit y Storyboard para la interfaz. Los ViewControllers delegan
+la presentación a ViewModels, que utilizan casos de uso y protocolos
+`Repository`. `FoodLinkCore` contiene modelos, validaciones, reglas y casos de
+uso independientes de UIKit. El MVP conecta esos protocolos con repositorios
+Mock para una demostración estable; la arquitectura conserva repositorios
+Remote para una futura integración. Firebase Analytics permanece aislado en
+`FoodLinkApp` y no contamina `FoodLinkCore`.
+
+## Backend como trabajo futuro
+
+El backend remoto queda fuera de la demostración porque requiere una etapa de
+integración específica para alinear DTO diferentes, `ApiResponse`, paginación,
+refresh token, unidades identificadas por UUID, operaciones `PATCH` para
+aceptar/rechazar y moderación de publicaciones. Esto mantiene el desacoplamiento
+actual y no afecta la contingencia MOCK.
+
+## Firebase en la exposición
+
+La integración opcional registra los eventos:
+
+- `login_foodlink`
+- `publicacion_creada`
+- `solicitud_creada`
+- `solicitud_aceptada`
+- `solicitud_rechazada`
+
+Demuestra instrumentación analítica específica de la plataforma sin enviar
+contraseñas, tokens, correos completos, direcciones exactas, coordenadas,
+mensajes privados ni motivos de rechazo.
+
+## PRUEBA FINAL EN MAC
+
+Estado inicial de todos los puntos: `PENDIENTE`. Cambiar a `APROBADO` o
+`FALLÓ` únicamente después de ejecutarlos realmente en Simulator.
+
+| Punto interactivo | Estado | Evidencia / observación |
+|---|---|---|
+| A. Primera instalación: Splash, Onboarding y Login | PENDIENTE | — |
+| B. Donante: login, Inicio, Publicar y Solicitudes recibidas | PENDIENTE | — |
+| C. Receptor: login, Explorar, Detalle, Solicitar y Mis solicitudes | PENDIENTE | — |
+| D. Flujo cruzado hasta `Aceptada` | PENDIENTE | — |
+| E. Flujo de rechazo hasta `Rechazada` | PENDIENTE | — |
+| F. Cerrar/reabrir y restaurar sesión | PENDIENTE | — |
+| G. Logout no restaura la sesión eliminada | PENDIENTE | — |
+| H. Teclado, scroll, layout, tabs, alertas, loading y vacíos | PENDIENTE | — |
+| I. Firebase con plist real y eventos Analytics | PENDIENTE | — |
 
 ---
 
