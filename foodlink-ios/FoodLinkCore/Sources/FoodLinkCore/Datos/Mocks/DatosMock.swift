@@ -56,6 +56,7 @@ public enum DatosMock {
                 direccionReferencia: "A dos cuadras de la plaza principal",
                 coordenada: coordenada1,
                 distanciaKilometros: 0.3,
+                imagenesURL: [URL(string: "foodlink-asset://publicacion-pan")!],
                 estado: .disponible,
                 calificacion: 4.8,
                 cantidadResenas: 128
@@ -75,6 +76,7 @@ public enum DatosMock {
                 distrito: "Ventanilla",
                 coordenada: coordenada2,
                 distanciaKilometros: 0.6,
+                imagenesURL: [URL(string: "foodlink-asset://publicacion-comidas")!],
                 estado: .disponible
             ),
             PublicacionAlimento(
@@ -92,6 +94,7 @@ public enum DatosMock {
                 distrito: "Ventanilla",
                 coordenada: coordenada3,
                 distanciaKilometros: 1.2,
+                imagenesURL: [URL(string: "foodlink-asset://publicacion-frutas")!],
                 estado: .disponible
             )
         ]

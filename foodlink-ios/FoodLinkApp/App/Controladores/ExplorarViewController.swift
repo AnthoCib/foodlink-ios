@@ -25,8 +25,15 @@ final class ExplorarViewController: UIViewController {
 
         title = "Explorar alimentos"
 
+        aplicarFondoFoodLink()
+
         tableView.dataSource = self
         tableView.delegate = self
+        tableView.register(CeldaPublicacion.self, forCellReuseIdentifier: CellID.alimento)
+        tableView.rowHeight = 132
+        tableView.separatorStyle = .none
+        tableView.backgroundColor = .clear
+        tableView.contentInset = UIEdgeInsets(top: 4, left: 0, bottom: 16, right: 0)
 
         searchBar.delegate = self
 
@@ -171,32 +178,18 @@ extension ExplorarViewController:
         cellForRowAt indexPath: IndexPath
     ) -> UITableViewCell {
 
-        let cell =
+        guard let cell =
             tableView.dequeueReusableCell(
                 withIdentifier: CellID.alimento,
                 for: indexPath
-            )
+            ) as? CeldaPublicacion else {
+            return UITableViewCell()
+        }
 
         let item =
             items[indexPath.row]
 
-        var content =
-            cell.defaultContentConfiguration()
-
-        content.text =
-            item.titulo
-
-        content.secondaryText =
-            "\(item.donanteNombre) · " +
-            "\(item.cantidadDisponible.formatted()) " +
-            "\(item.unidad) · " +
-            "\(item.distrito)"
-
-        cell.contentConfiguration =
-            content
-
-        cell.accessoryType =
-            .disclosureIndicator
+        cell.configurar(con: item)
 
         return cell
     }
@@ -230,6 +223,76 @@ extension ExplorarViewController:
             sender:
                 publicacion
         )
+    }
+}
+
+private final class CeldaPublicacion: UITableViewCell {
+    private let foto = UIImageView()
+    private let titulo = UILabel()
+    private let detalle = UILabel()
+    private let chip = UILabel()
+
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        configurarVista()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        configurarVista()
+    }
+
+    private func configurarVista() {
+        backgroundColor = .clear
+        selectionStyle = .none
+        EstiloFoodLink.aplicarCard(contentView)
+        contentView.directionalLayoutMargins = NSDirectionalEdgeInsets(
+            top: 10, leading: 10, bottom: 10, trailing: 12
+        )
+
+        foto.contentMode = .scaleAspectFill
+        foto.clipsToBounds = true
+        foto.layer.cornerRadius = 12
+        titulo.font = .preferredFont(forTextStyle: .headline)
+        titulo.numberOfLines = 2
+        detalle.font = .preferredFont(forTextStyle: .subheadline)
+        detalle.textColor = .secondaryLabel
+        detalle.numberOfLines = 2
+        chip.font = .preferredFont(forTextStyle: .caption1)
+        chip.textColor = EstiloFoodLink.verde
+        chip.backgroundColor = EstiloFoodLink.verdeSuave
+        chip.layer.cornerRadius = 8
+        chip.clipsToBounds = true
+        chip.textAlignment = .center
+
+        let textos = UIStackView(arrangedSubviews: [titulo, detalle, chip])
+        textos.axis = .vertical
+        textos.alignment = .leading
+        textos.spacing = 5
+        [foto, textos].forEach {
+            $0.translatesAutoresizingMaskIntoConstraints = false
+            contentView.addSubview($0)
+        }
+
+        NSLayoutConstraint.activate([
+            foto.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
+            foto.topAnchor.constraint(equalTo: contentView.layoutMarginsGuide.topAnchor),
+            foto.bottomAnchor.constraint(equalTo: contentView.layoutMarginsGuide.bottomAnchor),
+            foto.widthAnchor.constraint(equalToConstant: 112),
+            textos.leadingAnchor.constraint(equalTo: foto.trailingAnchor, constant: 12),
+            textos.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
+            textos.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+            chip.heightAnchor.constraint(equalToConstant: 24),
+            chip.widthAnchor.constraint(greaterThanOrEqualToConstant: 76)
+        ])
+    }
+
+    func configurar(con publicacion: PublicacionAlimento) {
+        foto.image = EstiloFoodLink.imagenPrincipal(de: publicacion)
+        titulo.text = publicacion.titulo
+        detalle.text = "\(publicacion.donanteNombre)\n\(publicacion.cantidadDisponible.formatted()) \(publicacion.unidad) · \(publicacion.distrito)"
+        chip.text = "  \(publicacion.categoria.nombre)  "
+        foto.accessibilityLabel = "Imagen de \(publicacion.titulo)"
     }
 }
 

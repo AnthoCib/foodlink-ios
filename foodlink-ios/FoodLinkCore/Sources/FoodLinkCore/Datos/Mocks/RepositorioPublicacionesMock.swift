@@ -120,6 +120,7 @@ public final class RepositorioPublicacionesMock:
             coordenada:
                 nuevaPublicacion.coordenada,
             distanciaKilometros: 0,
+            imagenPrincipalDatos: nuevaPublicacion.imagenes.first,
             estado: .disponible
         )
 

@@ -4,6 +4,8 @@ import FoodLinkCore
 final class DetalleAlimentoViewController: UIViewController {
     var publicacionID: UUID!
 
+    private let imagenPrincipal = UIImageView()
+
    
     @IBOutlet weak var lblTitulo: UILabel!
     @IBOutlet weak var lblDonante: UILabel!
@@ -21,6 +23,9 @@ final class DetalleAlimentoViewController: UIViewController {
 
        override func viewDidLoad() {
            super.viewDidLoad()
+
+           aplicarFondoFoodLink()
+           configurarEstilo()
 
            indicadorCarga.hidesWhenStopped = true
            indicadorCarga.stopAnimating()
@@ -52,6 +57,26 @@ final class DetalleAlimentoViewController: UIViewController {
            Task {
                await nuevoViewModel.cargar()
            }
+       }
+
+       private func configurarEstilo() {
+           guard let stack = lblTitulo.superview as? UIStackView else { return }
+
+           imagenPrincipal.translatesAutoresizingMaskIntoConstraints = false
+           imagenPrincipal.contentMode = .scaleAspectFill
+           imagenPrincipal.clipsToBounds = true
+           imagenPrincipal.layer.cornerRadius = 18
+           imagenPrincipal.layer.cornerCurve = .continuous
+           imagenPrincipal.backgroundColor = EstiloFoodLink.verdeSuave
+           stack.insertArrangedSubview(imagenPrincipal, at: 0)
+           imagenPrincipal.heightAnchor.constraint(equalToConstant: 210).isActive = true
+
+           lblTitulo.font = .preferredFont(forTextStyle: .title1)
+           lblTitulo.numberOfLines = 0
+           lblDonante.textColor = EstiloFoodLink.verde
+           stack.arrangedSubviews
+               .compactMap { $0 as? UIButton }
+               .forEach(EstiloFoodLink.aplicarBotonPrimario)
        }
 
        // MARK: - Bindings
@@ -106,6 +131,11 @@ final class DetalleAlimentoViewController: UIViewController {
            lblTitulo.text =
                item.titulo
 
+           imagenPrincipal.image =
+               EstiloFoodLink.imagenPrincipal(de: item)
+           imagenPrincipal.accessibilityLabel =
+               "Imagen de \(item.titulo)"
+
            lblDonante.text =
                item.donanteNombre
 
@@ -128,7 +158,7 @@ final class DetalleAlimentoViewController: UIViewController {
                    item.direccionReferencia ?? ""
                ]
                .filter { !$0.isEmpty }
-               .joined(separator: " Â· ")
+               .joined(separator: " · ")
 
            lblDescripcion.text =
                item.descripcion

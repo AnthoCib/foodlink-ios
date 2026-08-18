@@ -2,6 +2,33 @@ import XCTest
 @testable import FoodLinkCore
 
 final class PublicacionesTests: XCTestCase {
+    func testPublicacionesDemoTienenImagenPrincipal() {
+        XCTAssertTrue(DatosMock.publicaciones.allSatisfy { !$0.imagenesURL.isEmpty })
+    }
+
+    func testPublicarConImagenConservaImagenPrincipalEnMock() async throws {
+        let estado = EstadoFoodLinkMock(publicaciones: [])
+        let repositorio = RepositorioPublicacionesMock(estado: estado)
+        let imagen = Data([0x01, 0x02, 0x03])
+        let nueva = NuevaPublicacion(
+            titulo: "Canasta de verduras",
+            descripcion: "Verduras frescas para compartir.",
+            categoriaId: DatosMock.categoriaFrutas.id,
+            cantidad: 2,
+            unidad: "kg",
+            fechaVencimiento: Date().addingTimeInterval(86_400),
+            fechaRecojo: Date().addingTimeInterval(3_600),
+            direccion: "Ventanilla",
+            coordenada: try Coordenada(latitud: -11.877, longitud: -77.128),
+            imagenes: [imagen]
+        )
+
+        let creada = try await repositorio.publicar(nueva)
+
+        XCTAssertEqual(creada.imagenPrincipalDatos, imagen)
+        XCTAssertEqual(estado.publicaciones.first?.imagenPrincipalDatos, imagen)
+    }
+
     @MainActor
     func testDoblePublicacionSoloCreaUna() async throws {
         let repositorio = RepositorioPublicacionesContador()

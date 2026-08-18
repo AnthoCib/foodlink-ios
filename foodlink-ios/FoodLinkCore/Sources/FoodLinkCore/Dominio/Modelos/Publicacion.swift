@@ -31,6 +31,7 @@ public struct PublicacionAlimento: Codable, Equatable, Identifiable {
     public let coordenada: Coordenada?
     public let distanciaKilometros: Double?
     public let imagenesURL: [URL]
+    public let imagenPrincipalDatos: Data?
     public let estado: EstadoPublicacion
     public let calificacion: Double?
     public let cantidadResenas: Int?
@@ -52,6 +53,7 @@ public struct PublicacionAlimento: Codable, Equatable, Identifiable {
         coordenada: Coordenada? = nil,
         distanciaKilometros: Double? = nil,
         imagenesURL: [URL] = [],
+        imagenPrincipalDatos: Data? = nil,
         estado: EstadoPublicacion,
         calificacion: Double? = nil,
         cantidadResenas: Int? = nil
@@ -72,6 +74,7 @@ public struct PublicacionAlimento: Codable, Equatable, Identifiable {
         self.coordenada = coordenada
         self.distanciaKilometros = distanciaKilometros
         self.imagenesURL = imagenesURL
+        self.imagenPrincipalDatos = imagenPrincipalDatos
         self.estado = estado
         self.calificacion = calificacion
         self.cantidadResenas = cantidadResenas

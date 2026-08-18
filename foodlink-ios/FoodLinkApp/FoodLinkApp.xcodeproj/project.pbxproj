@@ -8,6 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		1FFBEFE500C14FCFE8F2AA26 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = E952C0496AB79A078FD72730 /* LaunchScreen.storyboard */; };
+		A11A00000000000000000001 /* publicacion-pan.png in Resources */ = {isa = PBXBuildFile; fileRef = A11A00000000000000000011 /* publicacion-pan.png */; };
+		A11A00000000000000000002 /* publicacion-comidas.png in Resources */ = {isa = PBXBuildFile; fileRef = A11A00000000000000000012 /* publicacion-comidas.png */; };
+		A11A00000000000000000003 /* publicacion-frutas.png in Resources */ = {isa = PBXBuildFile; fileRef = A11A00000000000000000013 /* publicacion-frutas.png */; };
 		483F55CE028DA07FDF7FF65A /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4321E0CB914B95CD1DE92E5 /* SceneDelegate.swift */; };
 		4CB791C889E8DD553A5FF193 /* ControladoresStoryboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AA0C2738C732D9585ACB353 /* ControladoresStoryboard.swift */; };
 		8AAA2D9CFA1A54F251A978B9 /* AdaptadorCoordenada.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB9E785430C0802CF5A4822F /* AdaptadorCoordenada.swift */; };
@@ -48,6 +51,9 @@
 
 /* Begin PBXFileReference section */
 		00CCCE182A774E362A777790 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		A11A00000000000000000011 /* publicacion-pan.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ImagenesPublicaciones/publicacion-pan.png"; sourceTree = "<group>"; };
+		A11A00000000000000000012 /* publicacion-comidas.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ImagenesPublicaciones/publicacion-comidas.png"; sourceTree = "<group>"; };
+		A11A00000000000000000013 /* publicacion-frutas.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ImagenesPublicaciones/publicacion-frutas.png"; sourceTree = "<group>"; };
 		1AA0C2738C732D9585ACB353 /* ControladoresStoryboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControladoresStoryboard.swift; sourceTree = "<group>"; };
 		2103BD47DB1CA1027B37C928 /* FoodLinkCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = FoodLinkCore; path = ../FoodLinkCore; sourceTree = SOURCE_ROOT; };
 		907409CDB24CB8A60C156714 /* VistaBaseFoodLinkController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VistaBaseFoodLinkController.swift; sourceTree = "<group>"; };
@@ -104,6 +110,9 @@
 			isa = PBXGroup;
 			children = (
 				B7C87C8430311593007FABFD /* Main.storyboard */,
+				A11A00000000000000000011 /* publicacion-pan.png */,
+				A11A00000000000000000012 /* publicacion-comidas.png */,
+				A11A00000000000000000013 /* publicacion-frutas.png */,
 				ED319CDA9B509F594660C529 /* Info.plist */,
 				E952C0496AB79A078FD72730 /* LaunchScreen.storyboard */,
 			);
@@ -295,6 +304,9 @@
 			files = (
 				1FFBEFE500C14FCFE8F2AA26 /* LaunchScreen.storyboard in Resources */,
 				B7C87C8530311593007FABFD /* Main.storyboard in Resources */,
+				A11A00000000000000000001 /* publicacion-pan.png in Resources */,
+				A11A00000000000000000002 /* publicacion-comidas.png in Resources */,
+				A11A00000000000000000003 /* publicacion-frutas.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

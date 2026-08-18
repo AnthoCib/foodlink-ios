@@ -1,5 +1,6 @@
 import UIKit
 import FoodLinkCore
+import PhotosUI
 
 final class PublicarAlimentoViewController: UIViewController {
 
@@ -13,6 +14,8 @@ final class PublicarAlimentoViewController: UIViewController {
     @IBOutlet weak var txtDistrito: UITextField!
     @IBOutlet weak var btnPublicar: UIButton!
     @IBOutlet weak var indicadorCarga: UIActivityIndicatorView!
+
+    private let botonImagen = UIButton(type: .system)
 
     // MARK: - ViewModel
 
@@ -44,6 +47,8 @@ final class PublicarAlimentoViewController: UIViewController {
 
           title = "Publicar alimento"
 
+          aplicarFondoFoodLink()
+
           configurarVista()
           configurarPickers()
           configurarBindings()
@@ -69,6 +74,46 @@ final class PublicarAlimentoViewController: UIViewController {
 
           indicadorCarga.hidesWhenStopped = true
           indicadorCarga.stopAnimating()
+
+          configurarSelectorImagen()
+          [txtCategoria, txtUnidad, txtTitulo, txtCantidad, txtDescripcion,
+           txtDireccion, txtDistrito].forEach(EstiloFoodLink.aplicarCampo)
+          EstiloFoodLink.aplicarBotonPrimario(btnPublicar)
+      }
+
+      private func configurarSelectorImagen() {
+          guard let stack = txtTitulo.superview as? UIStackView else { return }
+
+          var configuracion = UIButton.Configuration.tinted()
+          configuracion.title = "Agregar imagen principal"
+          configuracion.image = UIImage(systemName: "photo.badge.plus")
+          configuracion.imagePlacement = .leading
+          configuracion.imagePadding = 12
+          configuracion.baseForegroundColor = EstiloFoodLink.verde
+          configuracion.baseBackgroundColor = EstiloFoodLink.verdeSuave
+          configuracion.cornerStyle = .large
+          botonImagen.configuration = configuracion
+          botonImagen.contentHorizontalAlignment = .leading
+          botonImagen.imageView?.contentMode = .scaleAspectFill
+          botonImagen.clipsToBounds = true
+          botonImagen.addTarget(self, action: #selector(seleccionarImagen), for: .touchUpInside)
+          stack.insertArrangedSubview(botonImagen, at: 4)
+          botonImagen.heightAnchor.constraint(equalToConstant: 72).isActive = true
+          stack.spacing = 8
+
+          txtDescripcion.constraints
+              .filter { $0.firstAttribute == .height && $0.relation == .equal }
+              .forEach { $0.constant = 74 }
+      }
+
+      @objc
+      private func seleccionarImagen() {
+          var configuracion = PHPickerConfiguration(photoLibrary: .shared())
+          configuracion.filter = .images
+          configuracion.selectionLimit = 1
+          let picker = PHPickerViewController(configuration: configuracion)
+          picker.delegate = self
+          present(picker, animated: true)
       }
 
 
@@ -268,6 +313,13 @@ final class PublicarAlimentoViewController: UIViewController {
           // Ventanilla
 
           do {
+              if viewModel.imagenes.isEmpty,
+                 let datosPlaceholder = EstiloFoodLink.placeholder(
+                    categoria: categorias.first { $0.id == viewModel.categoriaId }
+                 ).pngData() {
+                  try viewModel.agregarImagen(datosPlaceholder)
+              }
+
               viewModel.coordenada = try Coordenada(
                   latitud: -11.8770,
                   longitud: -77.1280
@@ -335,6 +387,9 @@ final class PublicarAlimentoViewController: UIViewController {
           txtCantidad.text = ""
           txtDescripcion.text = ""
           txtDireccion.text = ""
+          viewModel.imagenes.removeAll()
+          botonImagen.configuration?.title = "Agregar imagen principal"
+          botonImagen.configuration?.image = UIImage(systemName: "photo.badge.plus")
 
           dateVencimiento.date =
               Date().addingTimeInterval(86400)
@@ -415,3 +470,44 @@ final class PublicarAlimentoViewController: UIViewController {
       }
 }
 
+extension PublicarAlimentoViewController: PHPickerViewControllerDelegate {
+    func picker(
+        _ picker: PHPickerViewController,
+        didFinishPicking results: [PHPickerResult]
+    ) {
+        picker.dismiss(animated: true)
+        guard let proveedor = results.first?.itemProvider,
+              proveedor.canLoadObject(ofClass: UIImage.self) else { return }
+
+        proveedor.loadObject(ofClass: UIImage.self) { [weak self] objeto, error in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                if let error {
+                    print("No se pudo cargar la imagen seleccionada: \(error)")
+                    self.mostrarAlertaFoodLink(
+                        mensaje: "No se pudo cargar la imagen seleccionada. Intenta con otra."
+                    )
+                    return
+                }
+                guard let imagen = objeto as? UIImage,
+                      let datos = imagen.jpegData(compressionQuality: 0.78) else {
+                    self.mostrarAlertaFoodLink(mensaje: "No se pudo preparar la imagen seleccionada.")
+                    return
+                }
+
+                do {
+                    self.viewModel.imagenes.removeAll()
+                    try self.viewModel.agregarImagen(datos)
+                    var configuracion = self.botonImagen.configuration
+                    configuracion?.title = "Imagen lista · Toca para cambiar"
+                    configuracion?.image = imagen.preparingThumbnail(
+                        of: CGSize(width: 56, height: 56)
+                    ) ?? imagen
+                    self.botonImagen.configuration = configuracion
+                } catch {
+                    self.mostrarAlertaFoodLink(mensaje: error.localizedDescription)
+                }
+            }
+        }
+    }
+}
