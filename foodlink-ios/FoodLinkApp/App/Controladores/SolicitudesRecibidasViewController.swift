@@ -14,8 +14,13 @@ final class SolicitudesRecibidasViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Solicitudes recibidas"
+        aplicarFondoFoodLink()
         tableView.dataSource = self
         tableView.delegate = self
+        tableView.rowHeight = 82
+        tableView.separatorStyle = .none
+        tableView.backgroundColor = .clear
+        segmentedControl.selectedSegmentTintColor = EstiloFoodLink.verdeSuave
         indicadorCarga.hidesWhenStopped = true
         configurarBindings()
     }
@@ -121,9 +126,11 @@ extension SolicitudesRecibidasViewController: UITableViewDataSource, UITableView
         let item = items[indexPath.row]
         var content = cell.defaultContentConfiguration()
         content.text = item.solicitanteNombre
-        content.secondaryText = "\(item.publicacionTitulo) · \(item.cantidadSolicitada.formatted()) \(item.unidad) · \(item.estado.rawValue)"
         content.secondaryText = "\(item.publicacionTitulo) - \(item.cantidadSolicitada.formatted()) \(item.unidad) - \(textoEstado(item.estado))"
+        content.image = UIImage(systemName: "person.crop.circle.fill")
+        content.imageProperties.tintColor = EstiloFoodLink.verde
         cell.contentConfiguration = content
+        EstiloFoodLink.aplicarCard(cell.contentView)
         return cell
     }
 

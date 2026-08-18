@@ -13,7 +13,12 @@ final class MisSolicitudesViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Mis solicitudes"
+        aplicarFondoFoodLink()
         tableView.dataSource = self
+        tableView.rowHeight = 76
+        tableView.separatorStyle = .none
+        tableView.backgroundColor = .clear
+        segmentedControl.selectedSegmentTintColor = EstiloFoodLink.verdeSuave
         indicadorCarga.hidesWhenStopped = true
         configurarBindings()
     }
@@ -64,7 +69,6 @@ final class MisSolicitudesViewController: UIViewController {
         }
 
         let mensaje = UILabel()
-        mensaje.text = "Aun no tienes solicitudes."
         mensaje.text = "Aún no tienes solicitudes."
         mensaje.textColor = .secondaryLabel
         mensaje.textAlignment = .center
@@ -82,9 +86,11 @@ extension MisSolicitudesViewController: UITableViewDataSource {
         let item = items[indexPath.row]
         var content = cell.defaultContentConfiguration()
         content.text = item.publicacionTitulo
-        content.secondaryText = "\(item.cantidadSolicitada.formatted()) \(item.unidad) · \(item.estado.rawValue)"
         content.secondaryText = "\(item.cantidadSolicitada.formatted()) \(item.unidad) - \(textoEstado(item.estado))"
+        content.image = UIImage(systemName: "doc.text.fill")
+        content.imageProperties.tintColor = EstiloFoodLink.verde
         cell.contentConfiguration = content
+        EstiloFoodLink.aplicarCard(cell.contentView)
         return cell
     }
 }

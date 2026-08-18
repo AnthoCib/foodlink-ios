@@ -31,14 +31,36 @@ final class InicioSesionViewController: UIViewController {
 
        private func configurarVista() {
 
+           view.backgroundColor = .systemBackground
+           eliminarEspaciadorVacio()
+
            txtIdentificador.autocapitalizationType = .none
            txtIdentificador.autocorrectionType = .no
 
            txtContrasena.isSecureTextEntry = true
            txtContrasena.autocorrectionType = .no
 
+           [txtIdentificador, txtContrasena].forEach(EstiloFoodLink.aplicarCampo)
+           EstiloFoodLink.aplicarBotonDashboard(btnIniciarSesion)
+
            indicadorCarga.hidesWhenStopped = true
            indicadorCarga.stopAnimating()
+       }
+
+       private func eliminarEspaciadorVacio() {
+           guard let stack = txtIdentificador.superview as? UIStackView else { return }
+
+           let espaciador = stack.arrangedSubviews.first { vista in
+               type(of: vista) == UIView.self
+                   && vista.subviews.isEmpty
+                   && vista.constraints.contains {
+                       $0.firstAttribute == .height && $0.constant == 12
+                   }
+           }
+
+           guard let espaciador else { return }
+           stack.removeArrangedSubview(espaciador)
+           espaciador.removeFromSuperview()
        }
 
        private func configurarBindings() {
