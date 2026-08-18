@@ -80,10 +80,7 @@ public final class RepositorioSolicitudesMock:
             switch segmento {
 
             case .activas:
-                return [
-                    .pendiente,
-                    .aceptada
-                ].contains(solicitud.estado)
+                return solicitud.estado == .pendiente
 
             case .completadas:
                 return solicitud.estado == .aceptada
@@ -109,9 +106,16 @@ public final class RepositorioSolicitudesMock:
                 return false
             }
 
-            return pendientes
-                ? solicitud.estado == .pendiente
-                : solicitud.estado != .pendiente
+            if pendientes {
+                return solicitud.estado == .pendiente
+            }
+
+            return [
+                .aceptada,
+                .rechazada,
+                .cancelada,
+                .expirada
+            ].contains(solicitud.estado)
         }
     }
 
@@ -180,9 +184,9 @@ public final class RepositorioSolicitudesMock:
             beneficiariosEstimados:
                 actual.beneficiariosEstimados,
             mensaje:
-                estadoNuevo == .rechazada
-                    ? motivo ?? actual.mensaje
-                    : actual.mensaje,
+                actual.mensaje,
+            motivoRechazo:
+                estadoNuevo == .rechazada ? motivo : nil,
             fechaRecojoPropuesta:
                 actual.fechaRecojoPropuesta,
             estado:

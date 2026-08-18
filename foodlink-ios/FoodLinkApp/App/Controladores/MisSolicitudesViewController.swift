@@ -15,10 +15,15 @@ final class MisSolicitudesViewController: UIViewController {
         title = "Mis solicitudes"
         aplicarFondoFoodLink()
         tableView.dataSource = self
+        tableView.delegate = self
         tableView.rowHeight = 76
         tableView.separatorStyle = .none
         tableView.backgroundColor = .clear
         segmentedControl.selectedSegmentTintColor = EstiloFoodLink.verdeSuave
+        segmentedControl.setTitle("Pendientes", forSegmentAt: 0)
+        segmentedControl.setTitle("Aceptadas", forSegmentAt: 1)
+        segmentedControl.setTitle("Canceladas", forSegmentAt: 2)
+        segmentedControl.selectedSegmentIndex = 0
         indicadorCarga.hidesWhenStopped = true
         configurarBindings()
     }
@@ -78,7 +83,7 @@ final class MisSolicitudesViewController: UIViewController {
     }
 }
 
-extension MisSolicitudesViewController: UITableViewDataSource {
+extension MisSolicitudesViewController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { items.count }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -90,8 +95,15 @@ extension MisSolicitudesViewController: UITableViewDataSource {
         content.image = UIImage(systemName: "doc.text.fill")
         content.imageProperties.tintColor = EstiloFoodLink.verde
         cell.contentConfiguration = content
+        cell.accessoryType = .disclosureIndicator
         EstiloFoodLink.aplicarCard(cell.contentView)
         return cell
+    }
+
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        guard items.indices.contains(indexPath.row) else { return }
+        presentarDetalleSolicitud(items[indexPath.row], perspectiva: .receptor)
     }
 }
 

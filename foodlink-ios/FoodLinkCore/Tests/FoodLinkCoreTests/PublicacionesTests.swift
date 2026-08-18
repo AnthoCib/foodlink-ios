@@ -2,6 +2,37 @@ import XCTest
 @testable import FoodLinkCore
 
 final class PublicacionesTests: XCTestCase {
+    func testCatalogoMockTieneCategoriasYPublicacionesSuficientes() {
+        XCTAssertGreaterThanOrEqual(DatosMock.categorias.count, 10)
+        XCTAssertGreaterThanOrEqual(DatosMock.publicaciones.count, 12)
+    }
+
+    func testPublicacionesMockTienenDatosConsistentes() {
+        let categorias = Set(DatosMock.categorias.map(\.id))
+        let ahora = Date()
+
+        for publicacion in DatosMock.publicaciones {
+            XCTAssertTrue(categorias.contains(publicacion.categoria.id))
+            XCTAssertGreaterThanOrEqual(publicacion.cantidadDisponible, 0)
+            XCTAssertLessThanOrEqual(publicacion.cantidadDisponible, publicacion.cantidadTotal)
+            XCTAssertNotNil(publicacion.fechaRecojo)
+            XCTAssertGreaterThan(publicacion.fechaRecojo ?? .distantPast, ahora)
+            XCTAssertTrue(
+                !publicacion.imagenesURL.isEmpty
+                    || publicacion.imagenPrincipalDatos != nil
+                    || publicacion.categoria.icono != nil
+            )
+        }
+    }
+
+    func testIdsMockNoSeRepiten() {
+        let idsCategorias = DatosMock.categorias.map(\.id)
+        let idsPublicaciones = DatosMock.publicaciones.map(\.id)
+
+        XCTAssertEqual(Set(idsCategorias).count, idsCategorias.count)
+        XCTAssertEqual(Set(idsPublicaciones).count, idsPublicaciones.count)
+    }
+
     func testPublicacionesDemoTienenImagenPrincipal() {
         XCTAssertTrue(DatosMock.publicaciones.allSatisfy { !$0.imagenesURL.isEmpty })
     }

@@ -138,7 +138,162 @@ enum EstiloFoodLink {
     }
 }
 
+enum PerspectivaDetalleSolicitud {
+    case receptor
+    case donante
+}
+
+final class DetalleSolicitudViewController: UIViewController {
+    private let solicitud: SolicitudDonacion
+    private let perspectiva: PerspectivaDetalleSolicitud
+
+    init(solicitud: SolicitudDonacion, perspectiva: PerspectivaDetalleSolicitud) {
+        self.solicitud = solicitud
+        self.perspectiva = perspectiva
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("Usa init(solicitud:perspectiva:)")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "Detalle de solicitud"
+        view.backgroundColor = .systemGroupedBackground
+        configurarContenido()
+    }
+
+    private func configurarContenido() {
+        let scroll = UIScrollView()
+        let stack = UIStackView()
+        scroll.translatesAutoresizingMaskIntoConstraints = false
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        stack.axis = .vertical
+        stack.spacing = 14
+        view.addSubview(scroll)
+        scroll.addSubview(stack)
+
+        NSLayoutConstraint.activate([
+            scroll.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            scroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 20),
+            stack.leadingAnchor.constraint(equalTo: scroll.frameLayoutGuide.leadingAnchor, constant: 20),
+            stack.trailingAnchor.constraint(equalTo: scroll.frameLayoutGuide.trailingAnchor, constant: -20),
+            stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -24)
+        ])
+
+        let estado = etiquetaEstado()
+        stack.addArrangedSubview(estado)
+        if perspectiva == .donante {
+            stack.addArrangedSubview(fila(titulo: "Solicitante", valor: solicitud.solicitanteNombre))
+        }
+        stack.addArrangedSubview(fila(titulo: "Publicación", valor: solicitud.publicacionTitulo))
+        stack.addArrangedSubview(fila(
+            titulo: "Cantidad",
+            valor: "\(solicitud.cantidadSolicitada.formatted()) \(solicitud.unidad)"
+        ))
+        stack.addArrangedSubview(fila(
+            titulo: "Beneficiarios",
+            valor: "\(solicitud.beneficiariosEstimados)"
+        ))
+        stack.addArrangedSubview(fila(
+            titulo: perspectiva == .donante ? "Fecha propuesta" : "Fecha de recojo propuesta",
+            valor: solicitud.fechaRecojoPropuesta.formatted(date: .long, time: .shortened)
+        ))
+        if let mensaje = textoValido(solicitud.mensaje) {
+            stack.addArrangedSubview(fila(
+                titulo: perspectiva == .donante ? "Mensaje del receptor" : "Mensaje original",
+                valor: mensaje
+            ))
+        }
+        if solicitud.estado == .rechazada,
+           let motivo = textoValido(solicitud.motivoRechazo) {
+            stack.addArrangedSubview(fila(titulo: "Motivo de rechazo", valor: motivo))
+        }
+    }
+
+    private func etiquetaEstado() -> UILabel {
+        let etiqueta = UILabel()
+        etiqueta.text = "  \(textoEstado(solicitud.estado))  "
+        etiqueta.font = .preferredFont(forTextStyle: .headline)
+        etiqueta.textColor = EstiloFoodLink.verde
+        etiqueta.backgroundColor = EstiloFoodLink.verdeSuave
+        etiqueta.layer.cornerRadius = 10
+        etiqueta.clipsToBounds = true
+        etiqueta.textAlignment = .center
+        etiqueta.heightAnchor.constraint(equalToConstant: 38).isActive = true
+        return etiqueta
+    }
+
+    private func fila(titulo: String, valor: String) -> UIView {
+        let tituloLabel = UILabel()
+        tituloLabel.text = titulo
+        tituloLabel.font = .preferredFont(forTextStyle: .caption1)
+        tituloLabel.textColor = .secondaryLabel
+
+        let valorLabel = UILabel()
+        valorLabel.text = valor
+        valorLabel.font = .preferredFont(forTextStyle: .body)
+        valorLabel.textColor = .label
+        valorLabel.numberOfLines = 0
+
+        let stack = UIStackView(arrangedSubviews: [tituloLabel, valorLabel])
+        stack.axis = .vertical
+        stack.spacing = 5
+        stack.isLayoutMarginsRelativeArrangement = true
+        stack.directionalLayoutMargins = NSDirectionalEdgeInsets(
+            top: 14, leading: 14, bottom: 14, trailing: 14
+        )
+        EstiloFoodLink.aplicarCard(stack)
+        return stack
+    }
+
+    private func textoValido(_ texto: String?) -> String? {
+        guard let limpio = texto?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !limpio.isEmpty else { return nil }
+        return limpio
+    }
+
+    private func textoEstado(_ estado: EstadoSolicitud) -> String {
+        switch estado {
+        case .pendiente: return "Pendiente"
+        case .aceptada: return "Aceptada"
+        case .rechazada: return "Rechazada"
+        case .cancelada: return "Cancelada"
+        case .expirada: return "Expirada"
+        }
+    }
+}
+
 extension UIViewController {
+    func presentarDetalleSolicitud(
+        _ solicitud: SolicitudDonacion,
+        perspectiva: PerspectivaDetalleSolicitud
+    ) {
+        let detalle = DetalleSolicitudViewController(
+            solicitud: solicitud,
+            perspectiva: perspectiva
+        )
+        let navegacion = UINavigationController(rootViewController: detalle)
+        detalle.navigationItem.rightBarButtonItem = UIBarButtonItem(
+            barButtonSystemItem: .done,
+            target: self,
+            action: #selector(cerrarDetalleSolicitud)
+        )
+        if let sheet = navegacion.sheetPresentationController {
+            sheet.detents = [.medium(), .large()]
+            sheet.prefersGrabberVisible = true
+        }
+        present(navegacion, animated: true)
+    }
+
+    @objc private func cerrarDetalleSolicitud() {
+        presentedViewController?.dismiss(animated: true)
+    }
+
     func aplicarFondoFoodLink() {
         view.backgroundColor = EstiloFoodLink.fondo
         navigationController?.navigationBar.prefersLargeTitles = true

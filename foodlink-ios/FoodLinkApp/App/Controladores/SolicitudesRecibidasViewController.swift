@@ -21,6 +21,9 @@ final class SolicitudesRecibidasViewController: UIViewController {
         tableView.separatorStyle = .none
         tableView.backgroundColor = .clear
         segmentedControl.selectedSegmentTintColor = EstiloFoodLink.verdeSuave
+        segmentedControl.setTitle("Pendientes", forSegmentAt: 0)
+        segmentedControl.setTitle("Respondidas", forSegmentAt: 1)
+        segmentedControl.selectedSegmentIndex = 0
         indicadorCarga.hidesWhenStopped = true
         configurarBindings()
     }
@@ -130,8 +133,15 @@ extension SolicitudesRecibidasViewController: UITableViewDataSource, UITableView
         content.image = UIImage(systemName: "person.crop.circle.fill")
         content.imageProperties.tintColor = EstiloFoodLink.verde
         cell.contentConfiguration = content
+        cell.accessoryType = .disclosureIndicator
         EstiloFoodLink.aplicarCard(cell.contentView)
         return cell
+    }
+
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        guard items.indices.contains(indexPath.row) else { return }
+        presentarDetalleSolicitud(items[indexPath.row], perspectiva: .donante)
     }
 
     func tableView(

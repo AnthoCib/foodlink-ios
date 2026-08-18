@@ -2,6 +2,53 @@ import XCTest
 @testable import FoodLinkCore
 
 final class SolicitudesTests: XCTestCase {
+    func testPendientesReceptorContieneUnicamentePendiente() async throws {
+        let (repositorio, _) = crearRepositorioConTodosLosEstados()
+
+        let resultado = try await repositorio.listarMias(segmento: .activas)
+
+        XCTAssertFalse(resultado.isEmpty)
+        XCTAssertTrue(resultado.allSatisfy { $0.estado == .pendiente })
+    }
+
+    func testAceptadasContieneUnicamenteAceptada() async throws {
+        let (repositorio, _) = crearRepositorioConTodosLosEstados()
+
+        let resultado = try await repositorio.listarMias(segmento: .completadas)
+
+        XCTAssertFalse(resultado.isEmpty)
+        XCTAssertTrue(resultado.allSatisfy { $0.estado == .aceptada })
+    }
+
+    func testCanceladasAgrupaRechazadaCanceladaYExpirada() async throws {
+        let (repositorio, _) = crearRepositorioConTodosLosEstados()
+
+        let resultado = try await repositorio.listarMias(segmento: .canceladas)
+
+        XCTAssertEqual(Set(resultado.map(\.estado)), [.rechazada, .cancelada, .expirada])
+    }
+
+    func testPendientesDonanteContieneUnicamentePendiente() async throws {
+        let (repositorio, _) = crearRepositorioConTodosLosEstados()
+
+        let resultado = try await repositorio.listarRecibidas(pendientes: true)
+
+        XCTAssertFalse(resultado.isEmpty)
+        XCTAssertTrue(resultado.allSatisfy { $0.estado == .pendiente })
+    }
+
+    func testRespondidasDonanteNoContienePendiente() async throws {
+        let (repositorio, _) = crearRepositorioConTodosLosEstados()
+
+        let resultado = try await repositorio.listarRecibidas(pendientes: false)
+
+        XCTAssertEqual(
+            Set(resultado.map(\.estado)),
+            [.aceptada, .rechazada, .cancelada, .expirada]
+        )
+        XCTAssertFalse(resultado.contains { $0.estado == .pendiente })
+    }
+
     @MainActor
     func testDobleSolicitudSoloCreaUna() async throws {
         let publicacion = DatosMock.publicaciones[0]
@@ -169,6 +216,7 @@ final class SolicitudesTests: XCTestCase {
         let aceptada = try await casoUso.aceptar(id: pendiente.id)
 
         XCTAssertEqual(aceptada.estado, .aceptada)
+        XCTAssertNil(aceptada.motivoRechazo)
         XCTAssertEqual(
             estado.solicitudes.first(where: { $0.id == pendiente.id })?.estado,
             .aceptada
@@ -193,8 +241,10 @@ final class SolicitudesTests: XCTestCase {
             estado.solicitudes.first(where: { $0.id == pendiente.id })?.estado,
             .rechazada
         )
+        XCTAssertEqual(rechazada.motivoRechazo, "No hay disponibilidad suficiente.")
+        XCTAssertEqual(rechazada.mensaje, pendiente.mensaje)
         XCTAssertEqual(
-            estado.solicitudes.first(where: { $0.id == pendiente.id })?.mensaje,
+            estado.solicitudes.first(where: { $0.id == pendiente.id })?.motivoRechazo,
             "No hay disponibilidad suficiente."
         )
     }
@@ -228,7 +278,7 @@ final class SolicitudesTests: XCTestCase {
         _ = try await ResponderSolicitudCasoUso(repositorio: repositorio)
             .aceptar(id: creada.id)
 
-        let visibles = try await listarReceptor.ejecutar(segmento: .activas)
+        let visibles = try await listarReceptor.ejecutar(segmento: .completadas)
         XCTAssertEqual(visibles.first?.id, creada.id)
         XCTAssertEqual(visibles.first?.estado, .aceptada)
     }
@@ -252,6 +302,32 @@ final class SolicitudesTests: XCTestCase {
         } catch {
             XCTAssertNotNil(error as? ErrorAplicacion)
         }
+    }
+
+    private func crearRepositorioConTodosLosEstados()
+        -> (RepositorioSolicitudesMock, EstadoFoodLinkMock) {
+        let publicacion = DatosMock.publicaciones[0]
+        let solicitudes = EstadoSolicitud.allCases.map { estado in
+            SolicitudDonacion(
+                id: UUID(),
+                publicacionId: publicacion.id,
+                publicacionTitulo: publicacion.titulo,
+                solicitanteNombre: "Centro comunitario",
+                cantidadSolicitada: 2,
+                unidad: publicacion.unidad,
+                beneficiariosEstimados: 4,
+                mensaje: "Mensaje original",
+                motivoRechazo: estado == .rechazada ? "Sin disponibilidad" : nil,
+                fechaRecojoPropuesta: Date().addingTimeInterval(3_600),
+                estado: estado,
+                fechaCreacion: Date()
+            )
+        }
+        let estado = EstadoFoodLinkMock(
+            publicaciones: [publicacion],
+            solicitudes: solicitudes
+        )
+        return (RepositorioSolicitudesMock(estado: estado), estado)
     }
 }
 
