@@ -37,7 +37,13 @@ public struct IniciarSesionCasoUso {
     }
 
     public func ejecutar(identificador: String, contrasena: String) async throws -> SesionUsuario {
-        let identificadorLimpio = try Validador.correo(identificador)
+        let identificadorLimpio = try Validador.textoNoVacio(
+            identificador,
+            campo: "usuario o correo"
+        ).lowercased()
+        if identificadorLimpio.contains("@") {
+            _ = try Validador.correo(identificadorLimpio)
+        }
         _ = try Validador.contrasena(contrasena)
         let sesion = try await repositorio.iniciarSesion(
             identificador: identificadorLimpio,

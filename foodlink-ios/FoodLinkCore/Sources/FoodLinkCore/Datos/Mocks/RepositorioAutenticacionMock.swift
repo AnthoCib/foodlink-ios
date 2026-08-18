@@ -2,8 +2,10 @@ import Foundation
 
 public enum CredencialesDemo {
     public static let receptorCorreo = DatosMock.usuarioReceptor.correo
+    public static let receptorUsuario = "receptor123"
     public static let receptorContrasena = "Receptor123"
     public static let donanteCorreo = DatosMock.usuarioDonante.correo
+    public static let donanteUsuario = "donante123"
     public static let donanteContrasena = "Donante123"
 }
 
@@ -20,16 +22,20 @@ public final class RepositorioAutenticacionMock: RepositorioAutenticacion {
             nanoseconds: 200_000_000
         )
 
-        let correo = identificador.lowercased()
+        let identificadorNormalizado = identificador
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
         let usuario: UsuarioResumen
-        if correo == CredencialesDemo.receptorCorreo,
+        if [CredencialesDemo.receptorCorreo, CredencialesDemo.receptorUsuario]
+            .contains(identificadorNormalizado),
            contrasena == CredencialesDemo.receptorContrasena {
             usuario = DatosMock.usuarioReceptor
-        } else if correo == CredencialesDemo.donanteCorreo,
+        } else if [CredencialesDemo.donanteCorreo, CredencialesDemo.donanteUsuario]
+            .contains(identificadorNormalizado),
                   contrasena == CredencialesDemo.donanteContrasena {
             usuario = DatosMock.usuarioDonante
         } else {
-            throw ErrorAplicacion.validacion("Correo o contraseña incorrectos.")
+            throw ErrorAplicacion.validacion("Usuario/correo o contraseña incorrectos.")
         }
 
         return SesionUsuario(

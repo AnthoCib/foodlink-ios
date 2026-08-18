@@ -2,7 +2,7 @@ import XCTest
 @testable import FoodLinkCore
 
 final class AutenticacionTests: XCTestCase {
-    func testIniciarSesionGuardaSesion() async throws {
+    func testLoginReceptorPorCorreo() async throws {
         let almacen = AlmacenSesionMemoria()
         let casoUso = IniciarSesionCasoUso(
             repositorio: RepositorioAutenticacionMock(),
@@ -16,6 +16,15 @@ final class AutenticacionTests: XCTestCase {
 
         XCTAssertEqual(sesion.usuario.rol, .receptor)
         XCTAssertNotNil(try almacen.obtener())
+    }
+
+    func testLoginReceptorPorUsername() async throws {
+        let sesion = try await crearCasoUso().ejecutar(
+            identificador: "  RECEPTOR123 ",
+            contrasena: CredencialesDemo.receptorContrasena
+        )
+
+        XCTAssertEqual(sesion.usuario.rol, .receptor)
     }
 
     func testRutaInicialMuestraOnboarding() throws {
@@ -102,7 +111,7 @@ final class AutenticacionTests: XCTestCase {
         XCTAssertTrue(preferencias.onboardingCompletado)
     }
 
-    func testLoginDonanteGuardaRolCorrecto() async throws {
+    func testLoginDonantePorCorreo() async throws {
         let almacen = AlmacenSesionMemoria()
         let casoUso = IniciarSesionCasoUso(
             repositorio: RepositorioAutenticacionMock(),
@@ -118,12 +127,33 @@ final class AutenticacionTests: XCTestCase {
         XCTAssertEqual(try almacen.obtener()?.usuario.rol, .donante)
     }
 
+    func testLoginDonantePorUsername() async throws {
+        let sesion = try await crearCasoUso().ejecutar(
+            identificador: "DONANTE123",
+            contrasena: CredencialesDemo.donanteContrasena
+        )
+
+        XCTAssertEqual(sesion.usuario.rol, .donante)
+    }
+
     func testLoginConCorreoVacioFalla() async {
         await verificarLoginInvalido(correo: "", contrasena: "Clave123")
     }
 
+    func testLoginConUsernameInvalidoFallaConMensajeSeguro() async {
+        await verificarLoginInvalido(
+            correo: "usuario-desconocido",
+            contrasena: "Clave123",
+            mensajeEsperado: "Usuario/correo o contraseña incorrectos."
+        )
+    }
+
     func testLoginConCorreoInvalidoFalla() async {
-        await verificarLoginInvalido(correo: "correo-invalido", contrasena: "Clave123")
+        await verificarLoginInvalido(
+            correo: "correo@invalido",
+            contrasena: "Clave123",
+            mensajeEsperado: "Ingresa un correo electrónico válido."
+        )
     }
 
     func testLoginConContrasenaVaciaFalla() async {
@@ -137,7 +167,8 @@ final class AutenticacionTests: XCTestCase {
     func testLoginConCredencialesIncorrectasFalla() async {
         await verificarLoginInvalido(
             correo: CredencialesDemo.receptorCorreo,
-            contrasena: "Incorrecta123"
+            contrasena: "Incorrecta123",
+            mensajeEsperado: "Usuario/correo o contraseña incorrectos."
         )
     }
 
@@ -185,12 +216,22 @@ final class AutenticacionTests: XCTestCase {
         )
     }
 
-    private func verificarLoginInvalido(correo: String, contrasena: String) async {
-        let almacen = AlmacenSesionMemoria()
-        let casoUso = IniciarSesionCasoUso(
+    private func crearCasoUso(
+        almacen: AlmacenSesionMemoria = AlmacenSesionMemoria()
+    ) -> IniciarSesionCasoUso {
+        IniciarSesionCasoUso(
             repositorio: RepositorioAutenticacionMock(),
             almacenSesion: almacen
         )
+    }
+
+    private func verificarLoginInvalido(
+        correo: String,
+        contrasena: String,
+        mensajeEsperado: String? = nil
+    ) async {
+        let almacen = AlmacenSesionMemoria()
+        let casoUso = crearCasoUso(almacen: almacen)
 
         do {
             _ = try await casoUso.ejecutar(
@@ -200,6 +241,9 @@ final class AutenticacionTests: XCTestCase {
             XCTFail("El login debía fallar.")
         } catch {
             XCTAssertNil(try? almacen.obtener())
+            if let mensajeEsperado {
+                XCTAssertEqual(error.localizedDescription, mensajeEsperado)
+            }
         }
     }
 }
