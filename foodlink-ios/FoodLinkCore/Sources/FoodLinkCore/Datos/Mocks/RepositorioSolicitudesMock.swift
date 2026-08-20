@@ -169,6 +169,39 @@ public final class RepositorioSolicitudesMock:
         }
     }
 
+    public func cancelar(
+        id: UUID
+    ) async throws -> SolicitudDonacion {
+        let usuario = try usuarioActual(rol: .receptor)
+
+        return try estado.actualizar { _, solicitudes in
+            guard let indice = solicitudes.firstIndex(
+                where: { $0.id == id }
+            ) else {
+                throw ErrorAplicacion.noEncontrado(
+                    "No se encontró la solicitud."
+                )
+            }
+
+            let actual = solicitudes[indice]
+            guard actual.solicitanteId == usuario.id else {
+                throw ErrorAplicacion.prohibido
+            }
+            guard actual.estado == .pendiente else {
+                throw ErrorAplicacion.validacion(
+                    "Solo puedes cancelar solicitudes pendientes."
+                )
+            }
+
+            let cancelada = actual.actualizada(
+                estado: .cancelada,
+                motivoRechazo: nil
+            )
+            solicitudes[indice] = cancelada
+            return cancelada
+        }
+    }
+
     public func rechazar(
         id: UUID,
         motivo: String?

@@ -19,6 +19,7 @@ public protocol RepositorioSolicitudes {
     func crear(_ nuevaSolicitud: NuevaSolicitud) async throws -> SolicitudDonacion
     func listarMias(segmento: SegmentoSolicitudes) async throws -> [SolicitudDonacion]
     func listarRecibidas(pendientes: Bool) async throws -> [SolicitudDonacion]
+    func cancelar(id: UUID) async throws -> SolicitudDonacion
     func aceptar(id: UUID) async throws -> SolicitudDonacion
     func rechazar(id: UUID, motivo: String?) async throws -> SolicitudDonacion
 }

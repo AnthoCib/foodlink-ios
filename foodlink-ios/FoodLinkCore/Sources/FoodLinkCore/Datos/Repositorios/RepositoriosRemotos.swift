@@ -184,6 +184,12 @@ public final class RepositorioSolicitudesRemoto: RepositorioSolicitudes {
         return solicitud
     }
 
+    public func cancelar(id: UUID) async throws -> SolicitudDonacion {
+        throw ErrorAplicacion.conflicto(
+            "La cancelación no está disponible en este modo."
+        )
+    }
+
     public func rechazar(id: UUID, motivo: String?) async throws -> SolicitudDonacion {
         let respuesta: RespuestaAPI<SolicitudDonacion> = try await cliente.ejecutar(
             SolicitudHTTP(

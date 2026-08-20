@@ -146,10 +146,16 @@ enum PerspectivaDetalleSolicitud {
 final class DetalleSolicitudViewController: UIViewController {
     private let solicitud: SolicitudDonacion
     private let perspectiva: PerspectivaDetalleSolicitud
+    private let alCancelar: (() -> Void)?
 
-    init(solicitud: SolicitudDonacion, perspectiva: PerspectivaDetalleSolicitud) {
+    init(
+        solicitud: SolicitudDonacion,
+        perspectiva: PerspectivaDetalleSolicitud,
+        alCancelar: (() -> Void)? = nil
+    ) {
         self.solicitud = solicitud
         self.perspectiva = perspectiva
+        self.alCancelar = alCancelar
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -213,6 +219,32 @@ final class DetalleSolicitudViewController: UIViewController {
            let motivo = textoValido(solicitud.motivoRechazo) {
             stack.addArrangedSubview(fila(titulo: "Motivo de rechazo", valor: motivo))
         }
+        if perspectiva == .receptor,
+           solicitud.estado == .pendiente,
+           alCancelar != nil {
+            let boton = UIButton(type: .system)
+            boton.setTitle("Cancelar solicitud", for: .normal)
+            boton.setTitleColor(.systemRed, for: .normal)
+            boton.addTarget(self, action: #selector(confirmarCancelacion), for: .touchUpInside)
+            boton.heightAnchor.constraint(equalToConstant: 48).isActive = true
+            stack.addArrangedSubview(boton)
+        }
+    }
+
+    @objc private func confirmarCancelacion() {
+        let alerta = UIAlertController(
+            title: "Cancelar solicitud",
+            message: "¿Deseas cancelar esta solicitud?",
+            preferredStyle: .alert
+        )
+        alerta.addAction(UIAlertAction(title: "No", style: .cancel))
+        alerta.addAction(UIAlertAction(
+            title: "Cancelar solicitud",
+            style: .destructive
+        ) { [weak self] _ in
+            self?.alCancelar?()
+        })
+        present(alerta, animated: true)
     }
 
     private func etiquetaEstado() -> UILabel {
@@ -271,11 +303,13 @@ final class DetalleSolicitudViewController: UIViewController {
 extension UIViewController {
     func presentarDetalleSolicitud(
         _ solicitud: SolicitudDonacion,
-        perspectiva: PerspectivaDetalleSolicitud
+        perspectiva: PerspectivaDetalleSolicitud,
+        alCancelar: (() -> Void)? = nil
     ) {
         let detalle = DetalleSolicitudViewController(
             solicitud: solicitud,
-            perspectiva: perspectiva
+            perspectiva: perspectiva,
+            alCancelar: alCancelar
         )
         let navegacion = UINavigationController(rootViewController: detalle)
         detalle.navigationItem.rightBarButtonItem = UIBarButtonItem(

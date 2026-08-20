@@ -51,11 +51,21 @@ public final class SolicitarDonacionViewModel {
 @MainActor
 public final class MisSolicitudesViewModel {
     private let casoUso: ListarMisSolicitudesCasoUso
+    private let cancelarCasoUso: CancelarSolicitudCasoUso
+    private var cancelando = false
     public var segmento: SegmentoSolicitudes = .activas
     public private(set) var estado: EstadoCarga<[SolicitudDonacion]> = .inactivo { didSet { alCambiarEstado?(estado) } }
     public var alCambiarEstado: ((EstadoCarga<[SolicitudDonacion]>) -> Void)?
+    public var alMostrarMensaje: ((String) -> Void)?
+    public var alCancelar: ((SolicitudDonacion) -> Void)?
 
-    public init(casoUso: ListarMisSolicitudesCasoUso) { self.casoUso = casoUso }
+    public init(
+        casoUso: ListarMisSolicitudesCasoUso,
+        cancelarCasoUso: CancelarSolicitudCasoUso
+    ) {
+        self.casoUso = casoUso
+        self.cancelarCasoUso = cancelarCasoUso
+    }
 
     public func seleccionar(_ segmento: SegmentoSolicitudes) async {
         self.segmento = segmento
@@ -66,6 +76,21 @@ public final class MisSolicitudesViewModel {
         estado = .cargando
         do { estado = .exito(try await casoUso.ejecutar(segmento: segmento)) }
         catch { estado = .error(error.localizedDescription) }
+    }
+
+    public func cancelar(id: UUID) async {
+        guard !cancelando else { return }
+        cancelando = true
+        do {
+            let cancelada = try await cancelarCasoUso.ejecutar(id: id)
+            cancelando = false
+            alCancelar?(cancelada)
+            alMostrarMensaje?("Solicitud cancelada.")
+            await cargar()
+        } catch {
+            cancelando = false
+            alMostrarMensaje?(error.localizedDescription)
+        }
     }
 }
 

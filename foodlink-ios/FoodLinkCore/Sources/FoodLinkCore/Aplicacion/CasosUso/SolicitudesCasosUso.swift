@@ -31,6 +31,15 @@ public struct ListarSolicitudesRecibidasCasoUso {
     }
 }
 
+public struct CancelarSolicitudCasoUso {
+    private let repositorio: any RepositorioSolicitudes
+    public init(repositorio: any RepositorioSolicitudes) { self.repositorio = repositorio }
+
+    public func ejecutar(id: UUID) async throws -> SolicitudDonacion {
+        try await repositorio.cancelar(id: id)
+    }
+}
+
 public struct ResponderSolicitudCasoUso {
     private let repositorio: any RepositorioSolicitudes
     public init(repositorio: any RepositorioSolicitudes) { self.repositorio = repositorio }

@@ -310,6 +310,11 @@ public extension ContenedorDependencias {
                 ListarMisSolicitudesCasoUso(
                     repositorio:
                         solicitudes
+                ),
+            cancelarCasoUso:
+                CancelarSolicitudCasoUso(
+                    repositorio:
+                        solicitudes
                 )
         )
     }

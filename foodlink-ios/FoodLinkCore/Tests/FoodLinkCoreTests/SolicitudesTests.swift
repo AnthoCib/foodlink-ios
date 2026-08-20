@@ -618,6 +618,7 @@ private final class RepositorioSolicitudesContador: RepositorioSolicitudes {
 
     func listarMias(segmento: SegmentoSolicitudes) async throws -> [SolicitudDonacion] { throw ErrorAplicacion.respuestaInvalida }
     func listarRecibidas(pendientes: Bool) async throws -> [SolicitudDonacion] { throw ErrorAplicacion.respuestaInvalida }
+    func cancelar(id: UUID) async throws -> SolicitudDonacion { throw ErrorAplicacion.respuestaInvalida }
     func aceptar(id: UUID) async throws -> SolicitudDonacion { throw ErrorAplicacion.respuestaInvalida }
     func rechazar(id: UUID, motivo: String?) async throws -> SolicitudDonacion { throw ErrorAplicacion.respuestaInvalida }
 }
