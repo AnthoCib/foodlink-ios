@@ -21,54 +21,38 @@ public final class RepositorioSolicitudesMock:
     public func crear(
         _ nuevaSolicitud: NuevaSolicitud
     ) async throws -> SolicitudDonacion {
-
-        guard let publicacion =
-                estado.publicaciones.first(
-                    where: {
-                        $0.id ==
-                        nuevaSolicitud.publicacionId
-                    }
+        try estado.actualizar { publicaciones, solicitudes in
+            guard let publicacion = publicaciones.first(
+                where: { $0.id == nuevaSolicitud.publicacionId }
+            ) else {
+                throw ErrorAplicacion.noEncontrado(
+                    "No se encontró la publicación."
                 )
-        else {
-            throw ErrorAplicacion.noEncontrado(
-                "No se encontró la publicación."
+            }
+
+            guard nuevaSolicitud.cantidad <= publicacion.cantidadDisponible else {
+                throw ErrorAplicacion.validacion(
+                    "La cantidad solicitada supera la disponibilidad actual."
+                )
+            }
+
+            let solicitud = SolicitudDonacion(
+                id: UUID(),
+                publicacionId: nuevaSolicitud.publicacionId,
+                publicacionTitulo: publicacion.titulo,
+                solicitanteNombre: "Usuario receptor",
+                cantidadSolicitada: nuevaSolicitud.cantidad,
+                unidad: publicacion.unidad,
+                beneficiariosEstimados: nuevaSolicitud.beneficiariosEstimados,
+                mensaje: nuevaSolicitud.mensaje,
+                fechaRecojoPropuesta: nuevaSolicitud.fechaRecojoPropuesta,
+                estado: .pendiente,
+                fechaCreacion: Date()
             )
+
+            solicitudes.insert(solicitud, at: 0)
+            return solicitud
         }
-
-        let solicitud = SolicitudDonacion(
-            id: UUID(),
-            publicacionId:
-                nuevaSolicitud.publicacionId,
-            publicacionTitulo:
-                publicacion.titulo,
-            solicitanteNombre:
-                "Usuario receptor",
-            cantidadSolicitada:
-                nuevaSolicitud.cantidad,
-            unidad:
-                publicacion.unidad,
-            beneficiariosEstimados:
-                nuevaSolicitud.beneficiariosEstimados,
-            mensaje:
-                nuevaSolicitud.mensaje,
-            fechaRecojoPropuesta:
-                nuevaSolicitud.fechaRecojoPropuesta,
-            estado:
-                .pendiente,
-            fechaCreacion:
-                Date()
-        )
-
-        estado.solicitudes.insert(
-            solicitud,
-            at: 0
-        )
-
-        print(
-            "✅ Solicitudes: \(estado.solicitudes.count)"
-        )
-
-        return solicitud
     }
 
     public func listarMias(
@@ -122,12 +106,52 @@ public final class RepositorioSolicitudesMock:
     public func aceptar(
         id: UUID
     ) async throws -> SolicitudDonacion {
+        try estado.actualizar { publicaciones, solicitudes in
+            guard let indiceSolicitud = solicitudes.firstIndex(
+                where: { $0.id == id }
+            ) else {
+                throw ErrorAplicacion.noEncontrado(
+                    "No se encontró la solicitud."
+                )
+            }
 
-        try cambiarEstado(
-            id: id,
-            estadoNuevo: .aceptada,
-            motivo: nil
-        )
+            let solicitud = solicitudes[indiceSolicitud]
+            guard solicitud.estado == .pendiente else {
+                throw ErrorAplicacion.validacion(
+                    "La solicitud ya fue resuelta."
+                )
+            }
+
+            guard let indicePublicacion = publicaciones.firstIndex(
+                where: { $0.id == solicitud.publicacionId }
+            ) else {
+                throw ErrorAplicacion.noEncontrado(
+                    "No se encontró la publicación."
+                )
+            }
+
+            let publicacion = publicaciones[indicePublicacion]
+            guard solicitud.cantidadSolicitada <= publicacion.cantidadDisponible else {
+                throw ErrorAplicacion.validacion(
+                    "No hay stock suficiente para aceptar la solicitud."
+                )
+            }
+
+            let nuevoDisponible =
+                publicacion.cantidadDisponible - solicitud.cantidadSolicitada
+
+            publicaciones[indicePublicacion] = publicacion.actualizada(
+                cantidadDisponible: nuevoDisponible,
+                estado: nuevoDisponible == 0 ? .reservada : .parcialmenteReservada
+            )
+
+            let aceptada = solicitud.actualizada(
+                estado: .aceptada,
+                motivoRechazo: nil
+            )
+            solicitudes[indiceSolicitud] = aceptada
+            return aceptada
+        }
     }
 
     public func rechazar(
@@ -147,57 +171,81 @@ public final class RepositorioSolicitudesMock:
         estadoNuevo: EstadoSolicitud,
         motivo: String?
     ) throws -> SolicitudDonacion {
-
-        guard let indice =
-                estado.solicitudes.firstIndex(
-                    where: { $0.id == id }
+        try estado.actualizar { _, solicitudes in
+            guard let indice = solicitudes.firstIndex(
+                where: { $0.id == id }
+            ) else {
+                throw ErrorAplicacion.noEncontrado(
+                    "No se encontró la solicitud."
                 )
-        else {
-            throw ErrorAplicacion.noEncontrado(
-                "No se encontró la solicitud."
+            }
+
+            let actual = solicitudes[indice]
+            guard actual.estado == .pendiente else {
+                throw ErrorAplicacion.validacion(
+                    "La solicitud ya fue resuelta."
+                )
+            }
+
+            let actualizada = actual.actualizada(
+                estado: estadoNuevo,
+                motivoRechazo: estadoNuevo == .rechazada ? motivo : nil
             )
+            solicitudes[indice] = actualizada
+            return actualizada
         }
+    }
+}
 
-        let actual =
-            estado.solicitudes[indice]
-
-        guard actual.estado == .pendiente else {
-            throw ErrorAplicacion.validacion(
-                "La solicitud ya fue resuelta."
-            )
-        }
-
-        let actualizada = SolicitudDonacion(
-            id: actual.id,
-            publicacionId:
-                actual.publicacionId,
-            publicacionTitulo:
-                actual.publicacionTitulo,
-            imagenURL:
-                actual.imagenURL,
-            solicitanteNombre:
-                actual.solicitanteNombre,
-            cantidadSolicitada:
-                actual.cantidadSolicitada,
-            unidad:
-                actual.unidad,
-            beneficiariosEstimados:
-                actual.beneficiariosEstimados,
-            mensaje:
-                actual.mensaje,
-            motivoRechazo:
-                estadoNuevo == .rechazada ? motivo : nil,
-            fechaRecojoPropuesta:
-                actual.fechaRecojoPropuesta,
-            estado:
-                estadoNuevo,
-            fechaCreacion:
-                actual.fechaCreacion
+private extension PublicacionAlimento {
+    func actualizada(
+        cantidadDisponible: Double,
+        estado: EstadoPublicacion
+    ) -> PublicacionAlimento {
+        PublicacionAlimento(
+            id: id,
+            titulo: titulo,
+            descripcion: descripcion,
+            categoria: categoria,
+            cantidadTotal: cantidadTotal,
+            cantidadDisponible: cantidadDisponible,
+            unidad: unidad,
+            fechaVencimiento: fechaVencimiento,
+            fechaRecojo: fechaRecojo,
+            donanteNombre: donanteNombre,
+            donanteTipo: donanteTipo,
+            distrito: distrito,
+            direccionReferencia: direccionReferencia,
+            coordenada: coordenada,
+            distanciaKilometros: distanciaKilometros,
+            imagenesURL: imagenesURL,
+            imagenPrincipalDatos: imagenPrincipalDatos,
+            estado: estado,
+            calificacion: calificacion,
+            cantidadResenas: cantidadResenas
         )
+    }
+}
 
-        estado.solicitudes[indice] =
-            actualizada
-
-        return actualizada
+private extension SolicitudDonacion {
+    func actualizada(
+        estado: EstadoSolicitud,
+        motivoRechazo: String?
+    ) -> SolicitudDonacion {
+        SolicitudDonacion(
+            id: id,
+            publicacionId: publicacionId,
+            publicacionTitulo: publicacionTitulo,
+            imagenURL: imagenURL,
+            solicitanteNombre: solicitanteNombre,
+            cantidadSolicitada: cantidadSolicitada,
+            unidad: unidad,
+            beneficiariosEstimados: beneficiariosEstimados,
+            mensaje: mensaje,
+            motivoRechazo: motivoRechazo,
+            fechaRecojoPropuesta: fechaRecojoPropuesta,
+            estado: estado,
+            fechaCreacion: fechaCreacion
+        )
     }
 }

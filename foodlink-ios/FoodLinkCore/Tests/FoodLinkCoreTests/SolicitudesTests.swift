@@ -304,6 +304,183 @@ final class SolicitudesTests: XCTestCase {
         }
     }
 
+    func testAceptarReservaCantidadExactaDelStock() async throws {
+        let escenario = crearEscenarioStock(cantidadesSolicitadas: [4])
+
+        _ = try await escenario.repositorioSolicitudes.aceptar(
+            id: escenario.solicitudes[0].id
+        )
+
+        XCTAssertEqual(escenario.estado.publicaciones[0].cantidadDisponible, 6)
+        XCTAssertEqual(escenario.estado.publicaciones[0].cantidadTotal, 10)
+        XCTAssertEqual(escenario.estado.publicaciones[0].estado, .parcialmenteReservada)
+    }
+
+    func testAceptarTodoElStockDejaPublicacionReservada() async throws {
+        let escenario = crearEscenarioStock(cantidadesSolicitadas: [10])
+
+        _ = try await escenario.repositorioSolicitudes.aceptar(
+            id: escenario.solicitudes[0].id
+        )
+
+        XCTAssertEqual(escenario.estado.publicaciones[0].cantidadDisponible, 0)
+        XCTAssertEqual(escenario.estado.publicaciones[0].estado, .reservada)
+    }
+
+    func testAceptarSinStockSuficienteNoModificaEstadoNiPublicacion() async throws {
+        let escenario = crearEscenarioStock(cantidadesSolicitadas: [11])
+
+        await XCTAssertThrowsErrorAsync {
+            _ = try await escenario.repositorioSolicitudes.aceptar(
+                id: escenario.solicitudes[0].id
+            )
+        }
+
+        XCTAssertEqual(escenario.estado.publicaciones[0].cantidadDisponible, 10)
+        XCTAssertEqual(escenario.estado.publicaciones[0].estado, .disponible)
+        XCTAssertEqual(escenario.estado.solicitudes[0].estado, .pendiente)
+    }
+
+    func testAceptacionesAcumuladasCompitenContraStockRestante() async throws {
+        let escenario = crearEscenarioStock(cantidadesSolicitadas: [6, 5])
+
+        _ = try await escenario.repositorioSolicitudes.aceptar(
+            id: escenario.solicitudes[0].id
+        )
+        await XCTAssertThrowsErrorAsync {
+            _ = try await escenario.repositorioSolicitudes.aceptar(
+                id: escenario.solicitudes[1].id
+            )
+        }
+
+        XCTAssertEqual(escenario.estado.publicaciones[0].cantidadDisponible, 4)
+        XCTAssertEqual(
+            escenario.estado.solicitudes.first(where: { $0.id == escenario.solicitudes[1].id })?.estado,
+            .pendiente
+        )
+    }
+
+    func testAceptarDosVecesNoDescuentaStockNuevamente() async throws {
+        let escenario = crearEscenarioStock(cantidadesSolicitadas: [4])
+        let id = escenario.solicitudes[0].id
+
+        _ = try await escenario.repositorioSolicitudes.aceptar(id: id)
+        await XCTAssertThrowsErrorAsync {
+            _ = try await escenario.repositorioSolicitudes.aceptar(id: id)
+        }
+
+        XCTAssertEqual(escenario.estado.publicaciones[0].cantidadDisponible, 6)
+        XCTAssertEqual(escenario.estado.solicitudes[0].estado, .aceptada)
+    }
+
+    func testRechazarNoModificaStock() async throws {
+        let escenario = crearEscenarioStock(cantidadesSolicitadas: [4])
+
+        _ = try await escenario.repositorioSolicitudes.rechazar(
+            id: escenario.solicitudes[0].id,
+            motivo: "No se puede atender."
+        )
+
+        XCTAssertEqual(escenario.estado.publicaciones[0].cantidadDisponible, 10)
+        XCTAssertEqual(escenario.estado.publicaciones[0].estado, .disponible)
+        XCTAssertEqual(escenario.estado.solicitudes[0].estado, .rechazada)
+    }
+
+    func testRepositorioPublicacionesDevuelveStockActualizado() async throws {
+        let escenario = crearEscenarioStock(cantidadesSolicitadas: [4])
+
+        _ = try await escenario.repositorioSolicitudes.aceptar(
+            id: escenario.solicitudes[0].id
+        )
+        let publicacion = try await escenario.repositorioPublicaciones.obtenerDetalle(
+            id: escenario.publicacion.id
+        )
+
+        XCTAssertEqual(publicacion.cantidadDisponible, 6)
+        XCTAssertEqual(publicacion.estado, .parcialmenteReservada)
+    }
+
+    func testPublicacionAgotadaNoPermiteCrearNuevaSolicitud() async throws {
+        let escenario = crearEscenarioStock(cantidadesSolicitadas: [10])
+
+        _ = try await escenario.repositorioSolicitudes.aceptar(
+            id: escenario.solicitudes[0].id
+        )
+        let nueva = NuevaSolicitud(
+            publicacionId: escenario.publicacion.id,
+            cantidad: 1,
+            beneficiariosEstimados: 1,
+            fechaRecojoPropuesta: Date().addingTimeInterval(3_600),
+            mensaje: nil
+        )
+
+        await XCTAssertThrowsErrorAsync {
+            _ = try await escenario.repositorioSolicitudes.crear(nueva)
+        }
+
+        XCTAssertEqual(escenario.estado.solicitudes.count, 1)
+        XCTAssertEqual(escenario.estado.publicaciones[0].cantidadDisponible, 0)
+    }
+
+    private func crearEscenarioStock(
+        cantidadesSolicitadas: [Double]
+    ) -> (
+        publicacion: PublicacionAlimento,
+        solicitudes: [SolicitudDonacion],
+        estado: EstadoFoodLinkMock,
+        repositorioSolicitudes: RepositorioSolicitudesMock,
+        repositorioPublicaciones: RepositorioPublicacionesMock
+    ) {
+        let base = DatosMock.publicaciones[0]
+        let publicacion = PublicacionAlimento(
+            id: UUID(),
+            titulo: base.titulo,
+            descripcion: base.descripcion,
+            categoria: base.categoria,
+            cantidadTotal: 10,
+            cantidadDisponible: 10,
+            unidad: base.unidad,
+            fechaVencimiento: base.fechaVencimiento,
+            fechaRecojo: base.fechaRecojo,
+            donanteNombre: base.donanteNombre,
+            donanteTipo: base.donanteTipo,
+            distrito: base.distrito,
+            direccionReferencia: base.direccionReferencia,
+            coordenada: base.coordenada,
+            distanciaKilometros: base.distanciaKilometros,
+            imagenesURL: base.imagenesURL,
+            imagenPrincipalDatos: base.imagenPrincipalDatos,
+            estado: .disponible,
+            calificacion: base.calificacion,
+            cantidadResenas: base.cantidadResenas
+        )
+        let solicitudes = cantidadesSolicitadas.map { cantidad in
+            SolicitudDonacion(
+                id: UUID(),
+                publicacionId: publicacion.id,
+                publicacionTitulo: publicacion.titulo,
+                solicitanteNombre: "Centro comunitario",
+                cantidadSolicitada: cantidad,
+                unidad: publicacion.unidad,
+                beneficiariosEstimados: 2,
+                fechaRecojoPropuesta: Date().addingTimeInterval(3_600),
+                estado: .pendiente,
+                fechaCreacion: Date()
+            )
+        }
+        let estado = EstadoFoodLinkMock(
+            publicaciones: [publicacion],
+            solicitudes: solicitudes
+        )
+        return (
+            publicacion,
+            solicitudes,
+            estado,
+            RepositorioSolicitudesMock(estado: estado),
+            RepositorioPublicacionesMock(estado: estado)
+        )
+    }
+
     private func crearRepositorioConTodosLosEstados()
         -> (RepositorioSolicitudesMock, EstadoFoodLinkMock) {
         let publicacion = DatosMock.publicaciones[0]
@@ -328,6 +505,19 @@ final class SolicitudesTests: XCTestCase {
             solicitudes: solicitudes
         )
         return (RepositorioSolicitudesMock(estado: estado), estado)
+    }
+}
+
+private func XCTAssertThrowsErrorAsync(
+    _ expression: () async throws -> Void,
+    file: StaticString = #filePath,
+    line: UInt = #line
+) async {
+    do {
+        try await expression()
+        XCTFail("Se esperaba que la operación lanzara un error.", file: file, line: line)
+    } catch {
+        XCTAssertNotNil(error as? ErrorAplicacion, file: file, line: line)
     }
 }
 
