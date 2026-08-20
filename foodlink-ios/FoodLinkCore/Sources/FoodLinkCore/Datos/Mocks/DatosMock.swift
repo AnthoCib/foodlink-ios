@@ -106,6 +106,7 @@ public enum DatosMock {
                 unidad: "unidades",
                 fechaVencimiento: ahora.addingTimeInterval(60 * 60 * 12),
                 fechaRecojo: ahora.addingTimeInterval(60 * 60 * 3),
+                donanteId: usuarioDonante.id,
                 donanteNombre: "Panadería San José",
                 donanteTipo: "Empresa",
                 distrito: "Ventanilla",
@@ -127,6 +128,7 @@ public enum DatosMock {
                 unidad: "porciones",
                 fechaVencimiento: ahora.addingTimeInterval(60 * 60 * 8),
                 fechaRecojo: ahora.addingTimeInterval(60 * 60 * 2),
+                donanteId: usuarioDonante.id,
                 donanteNombre: "Restaurante Buena Sazón",
                 donanteTipo: "Empresa",
                 distrito: "Ventanilla",
@@ -145,6 +147,7 @@ public enum DatosMock {
                 unidad: "kg",
                 fechaVencimiento: ahora.addingTimeInterval(60 * 60 * 24),
                 fechaRecojo: ahora.addingTimeInterval(60 * 60 * 4),
+                donanteId: usuarioDonante.id,
                 donanteNombre: "Mercado Solidario",
                 donanteTipo: "Organización",
                 distrito: "Ventanilla",
@@ -163,6 +166,7 @@ public enum DatosMock {
                 unidad: "kg",
                 fechaVencimiento: ahora.addingTimeInterval(60 * 60 * 36),
                 fechaRecojo: ahora.addingTimeInterval(60 * 60 * 5),
+                donanteId: usuarioDonante.id,
                 donanteNombre: "Biohuerto Comunitario",
                 donanteTipo: "Organización",
                 distrito: "Ventanilla",
@@ -182,6 +186,7 @@ public enum DatosMock {
                 unidad: "unidades",
                 fechaVencimiento: ahora.addingTimeInterval(60 * 60 * 48),
                 fechaRecojo: ahora.addingTimeInterval(60 * 60 * 4),
+                donanteId: usuarioDonante.id,
                 donanteNombre: "Tienda Vecinal Norte",
                 donanteTipo: "Empresa",
                 distrito: "Puente Piedra",
@@ -201,6 +206,7 @@ public enum DatosMock {
                 unidad: "unidades",
                 fechaVencimiento: ahora.addingTimeInterval(60 * 60 * 24 * 90),
                 fechaRecojo: ahora.addingTimeInterval(60 * 60 * 6),
+                donanteId: usuarioDonante.id,
                 donanteNombre: "Centro Logístico Callao",
                 donanteTipo: "Empresa",
                 distrito: "Callao",
@@ -220,6 +226,7 @@ public enum DatosMock {
                 unidad: "kg",
                 fechaVencimiento: ahora.addingTimeInterval(60 * 60 * 24 * 120),
                 fechaRecojo: ahora.addingTimeInterval(60 * 60 * 8),
+                donanteId: usuarioDonante.id,
                 donanteNombre: "Almacén Solidario",
                 donanteTipo: "Organización",
                 distrito: "Ventanilla",
@@ -238,6 +245,7 @@ public enum DatosMock {
                 unidad: "litros",
                 fechaVencimiento: ahora.addingTimeInterval(60 * 60 * 24 * 30),
                 fechaRecojo: ahora.addingTimeInterval(60 * 60 * 7),
+                donanteId: usuarioDonante.id,
                 donanteNombre: "Distribuidora Bahía",
                 donanteTipo: "Empresa",
                 distrito: "Callao",
@@ -256,6 +264,7 @@ public enum DatosMock {
                 unidad: "unidades",
                 fechaVencimiento: ahora.addingTimeInterval(60 * 60 * 24 * 180),
                 fechaRecojo: ahora.addingTimeInterval(60 * 60 * 9),
+                donanteId: usuarioDonante.id,
                 donanteNombre: "Despensa Puerto Nuevo",
                 donanteTipo: "Empresa",
                 distrito: "Callao",
@@ -274,6 +283,7 @@ public enum DatosMock {
                 unidad: "paquetes",
                 fechaVencimiento: ahora.addingTimeInterval(60 * 60 * 24 * 75),
                 fechaRecojo: ahora.addingTimeInterval(60 * 60 * 10),
+                donanteId: usuarioDonante.id,
                 donanteNombre: "Cooperativa Buen Día",
                 donanteTipo: "Organización",
                 distrito: "Ancón",
@@ -292,6 +302,7 @@ public enum DatosMock {
                 unidad: "paquetes",
                 fechaVencimiento: ahora.addingTimeInterval(60 * 60 * 24 * 20),
                 fechaRecojo: ahora.addingTimeInterval(60 * 60 * 5),
+                donanteId: usuarioDonante.id,
                 donanteNombre: "Cafetería Encuentro",
                 donanteTipo: "Empresa",
                 distrito: "Puente Piedra",
@@ -310,6 +321,7 @@ public enum DatosMock {
                 unidad: "kg",
                 fechaVencimiento: ahora.addingTimeInterval(60 * 60 * 72),
                 fechaRecojo: ahora.addingTimeInterval(60 * 60 * 6),
+                donanteId: usuarioDonante.id,
                 donanteNombre: "Mercado Comunitario Norte",
                 donanteTipo: "Organización",
                 distrito: "Ancón",
@@ -336,6 +348,20 @@ public enum DatosMock {
         rol: .donante
     )
 
+    public static let usuarioReceptorAlterno = UsuarioResumen(
+        id: UUID(uuidString: "30000000-0000-0000-0000-000000000003")!,
+        nombre: "Ana Torres",
+        correo: "ana@foodlink.pe",
+        rol: .receptor
+    )
+
+    public static let usuarioDonanteAlterno = UsuarioResumen(
+        id: UUID(uuidString: "30000000-0000-0000-0000-000000000004")!,
+        nombre: "Carlos Ruiz",
+        correo: "carlos@foodlink.pe",
+        rol: .donante
+    )
+
     public static var solicitudes: [SolicitudDonacion] {
         let publicacion = publicaciones[0]
         return [
@@ -343,6 +369,7 @@ public enum DatosMock {
                 id: UUID(uuidString: "40000000-0000-0000-0000-000000000001")!,
                 publicacionId: publicacion.id,
                 publicacionTitulo: publicacion.titulo,
+                solicitanteId: usuarioReceptor.id,
                 solicitanteNombre: "Centro Comunitario Ventanilla",
                 cantidadSolicitada: 20,
                 unidad: "unidades",

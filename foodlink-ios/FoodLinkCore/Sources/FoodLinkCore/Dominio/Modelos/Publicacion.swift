@@ -24,6 +24,7 @@ public struct PublicacionAlimento: Codable, Equatable, Identifiable {
     public let unidad: String
     public let fechaVencimiento: Date
     public let fechaRecojo: Date?
+    public let donanteId: UUID
     public let donanteNombre: String
     public let donanteTipo: String
     public let distrito: String
@@ -46,6 +47,7 @@ public struct PublicacionAlimento: Codable, Equatable, Identifiable {
         unidad: String,
         fechaVencimiento: Date,
         fechaRecojo: Date? = nil,
+        donanteId: UUID,
         donanteNombre: String,
         donanteTipo: String,
         distrito: String,
@@ -67,6 +69,7 @@ public struct PublicacionAlimento: Codable, Equatable, Identifiable {
         self.unidad = unidad
         self.fechaVencimiento = fechaVencimiento
         self.fechaRecojo = fechaRecojo
+        self.donanteId = donanteId
         self.donanteNombre = donanteNombre
         self.donanteTipo = donanteTipo
         self.distrito = distrito

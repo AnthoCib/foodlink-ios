@@ -4,11 +4,14 @@ public final class RepositorioPublicacionesMock:
     RepositorioPublicaciones {
 
     private let estado: EstadoFoodLinkMock
+    private let almacenSesion: any AlmacenSesion
 
     public init(
-        estado: EstadoFoodLinkMock = EstadoFoodLinkMock()
+        estado: EstadoFoodLinkMock = EstadoFoodLinkMock(),
+        almacenSesion: any AlmacenSesion
     ) {
         self.estado = estado
+        self.almacenSesion = almacenSesion
     }
 
     public func listarCategorias()
@@ -91,6 +94,7 @@ public final class RepositorioPublicacionesMock:
     public func publicar(
         _ nuevaPublicacion: NuevaPublicacion
     ) async throws -> PublicacionAlimento {
+        let usuario = try usuarioActual(rol: .donante)
 
         guard let categoria = DatosMock.categorias.first(
             where: { $0.id == nuevaPublicacion.categoriaId }
@@ -112,7 +116,8 @@ public final class RepositorioPublicacionesMock:
                 nuevaPublicacion.fechaVencimiento,
             fechaRecojo:
                 nuevaPublicacion.fechaRecojo,
-            donanteNombre: "Donante actual",
+            donanteId: usuario.id,
+            donanteNombre: usuario.nombre,
             donanteTipo: "Persona",
             distrito: "Ventanilla",
             direccionReferencia:
@@ -124,14 +129,9 @@ public final class RepositorioPublicacionesMock:
             estado: .disponible
         )
 
-        estado.publicaciones.insert(
-            creada,
-            at: 0
-        )
-
-        print(
-            "✅ Publicaciones: \(estado.publicaciones.count)"
-        )
+        estado.actualizar { publicaciones, _ in
+            publicaciones.insert(creada, at: 0)
+        }
 
         return creada
     }
@@ -154,22 +154,36 @@ public final class RepositorioPublicacionesMock:
 
     public func obtenerInicioDonante()
         async throws -> InicioDonante {
+        let usuario = try usuarioActual(rol: .donante)
 
-        let solicitudesPendientes =
-            estado.solicitudes.filter {
-                $0.estado == .pendiente
+        return estado.actualizar { publicaciones, solicitudes in
+            let propias = publicaciones.filter { $0.donanteId == usuario.id }
+            let idsPropias = Set(propias.map(\.id))
+            let pendientes = solicitudes.filter {
+                idsPropias.contains($0.publicacionId) && $0.estado == .pendiente
             }.count
 
-        return InicioDonante(
-            impacto: ResumenImpacto(
-                donaciones: 24,
-                kilogramos: 356,
-                personasBeneficiadas: 1248
-            ),
-            donacionesRecientes:
-                estado.publicaciones,
-            solicitudesPendientes:
-                solicitudesPendientes
-        )
+            return InicioDonante(
+                impacto: ResumenImpacto(
+                    donaciones: propias.filter { $0.estado == .entregada }.count,
+                    kilogramos: propias.reduce(0) {
+                        $0 + ($1.cantidadTotal - $1.cantidadDisponible)
+                    },
+                    personasBeneficiadas: 0
+                ),
+                donacionesRecientes: propias,
+                solicitudesPendientes: pendientes
+            )
+        }
+    }
+
+    private func usuarioActual(rol: RolUsuario) throws -> UsuarioResumen {
+        guard let usuario = try almacenSesion.obtener()?.usuario else {
+            throw ErrorAplicacion.noAutorizado
+        }
+        guard usuario.rol == rol else {
+            throw ErrorAplicacion.prohibido
+        }
+        return usuario
     }
 }

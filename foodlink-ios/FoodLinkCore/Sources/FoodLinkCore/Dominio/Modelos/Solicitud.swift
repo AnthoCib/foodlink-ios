@@ -5,6 +5,7 @@ public struct SolicitudDonacion: Codable, Equatable, Identifiable {
     public let publicacionId: UUID
     public let publicacionTitulo: String
     public let imagenURL: URL?
+    public let solicitanteId: UUID
     public let solicitanteNombre: String
     public let cantidadSolicitada: Double
     public let unidad: String
@@ -20,6 +21,7 @@ public struct SolicitudDonacion: Codable, Equatable, Identifiable {
         publicacionId: UUID,
         publicacionTitulo: String,
         imagenURL: URL? = nil,
+        solicitanteId: UUID,
         solicitanteNombre: String,
         cantidadSolicitada: Double,
         unidad: String,
@@ -34,6 +36,7 @@ public struct SolicitudDonacion: Codable, Equatable, Identifiable {
         self.publicacionId = publicacionId
         self.publicacionTitulo = publicacionTitulo
         self.imagenURL = imagenURL
+        self.solicitanteId = solicitanteId
         self.solicitanteNombre = solicitanteNombre
         self.cantidadSolicitada = cantidadSolicitada
         self.unidad = unidad

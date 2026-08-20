@@ -39,7 +39,10 @@ final class PublicacionesTests: XCTestCase {
 
     func testPublicarConImagenConservaImagenPrincipalEnMock() async throws {
         let estado = EstadoFoodLinkMock(publicaciones: [])
-        let repositorio = RepositorioPublicacionesMock(estado: estado)
+        let repositorio = RepositorioPublicacionesMock(
+            estado: estado,
+            almacenSesion: almacenSesionDonante()
+        )
         let imagen = Data([0x01, 0x02, 0x03])
         let nueva = NuevaPublicacion(
             titulo: "Canasta de verduras",
@@ -85,7 +88,9 @@ final class PublicacionesTests: XCTestCase {
 
     func testListarPublicacionesDisponibles() async throws {
         let casoUso = BuscarPublicacionesCasoUso(
-            repositorio: RepositorioPublicacionesMock()
+            repositorio: RepositorioPublicacionesMock(
+                almacenSesion: almacenSesionDonante()
+            )
         )
 
         let resultado = try await casoUso.ejecutar(
@@ -104,7 +109,10 @@ final class PublicacionesTests: XCTestCase {
             solicitudes: []
         )
         let casoUso = ObtenerDetallePublicacionCasoUso(
-            repositorio: RepositorioPublicacionesMock(estado: estado)
+            repositorio: RepositorioPublicacionesMock(
+                estado: estado,
+                almacenSesion: almacenSesionDonante()
+            )
         )
 
         let resultado = try await casoUso.ejecutar(id: publicacion.id)
@@ -113,7 +121,11 @@ final class PublicacionesTests: XCTestCase {
     }
 
     func testBuscarPorTexto() async throws {
-        let casoUso = BuscarPublicacionesCasoUso(repositorio: RepositorioPublicacionesMock())
+        let casoUso = BuscarPublicacionesCasoUso(
+            repositorio: RepositorioPublicacionesMock(
+                almacenSesion: almacenSesionDonante()
+            )
+        )
         let resultado = try await casoUso.ejecutar(
             filtro: FiltroPublicacion(texto: "pan", distanciaMaximaKm: 10)
         )
@@ -123,7 +135,10 @@ final class PublicacionesTests: XCTestCase {
 
     func testPublicarAgregaPublicacionAlEstadoCompartido() async throws {
         let estado = EstadoFoodLinkMock(publicaciones: [], solicitudes: [])
-        let repositorio = RepositorioPublicacionesMock(estado: estado)
+        let repositorio = RepositorioPublicacionesMock(
+            estado: estado,
+            almacenSesion: almacenSesionDonante()
+        )
         let casoUso = PublicarAlimentoCasoUso(repositorio: repositorio)
         let coordenada = try Coordenada(latitud: -11.877, longitud: -77.128)
         let nueva = NuevaPublicacion(
@@ -178,6 +193,7 @@ private final class RepositorioPublicacionesContador: RepositorioPublicaciones {
             unidad: nuevaPublicacion.unidad,
             fechaVencimiento: nuevaPublicacion.fechaVencimiento,
             fechaRecojo: nuevaPublicacion.fechaRecojo,
+            donanteId: DatosMock.usuarioDonante.id,
             donanteNombre: "Donante actual",
             donanteTipo: "Persona",
             distrito: "Ventanilla",
@@ -186,4 +202,14 @@ private final class RepositorioPublicacionesContador: RepositorioPublicaciones {
             estado: .disponible
         )
     }
+}
+
+private func almacenSesionDonante() -> AlmacenSesionMemoria {
+    AlmacenSesionMemoria(
+        sesionInicial: SesionUsuario(
+            accessToken: "test",
+            refreshToken: "test",
+            usuario: DatosMock.usuarioDonante
+        )
+    )
 }

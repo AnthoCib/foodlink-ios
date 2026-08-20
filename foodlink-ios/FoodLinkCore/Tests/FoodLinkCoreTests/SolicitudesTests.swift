@@ -3,7 +3,9 @@ import XCTest
 
 final class SolicitudesTests: XCTestCase {
     func testPendientesReceptorContieneUnicamentePendiente() async throws {
-        let (repositorio, _) = crearRepositorioConTodosLosEstados()
+        let (repositorio, _) = crearRepositorioConTodosLosEstados(
+            usuario: DatosMock.usuarioReceptor
+        )
 
         let resultado = try await repositorio.listarMias(segmento: .activas)
 
@@ -12,7 +14,9 @@ final class SolicitudesTests: XCTestCase {
     }
 
     func testAceptadasContieneUnicamenteAceptada() async throws {
-        let (repositorio, _) = crearRepositorioConTodosLosEstados()
+        let (repositorio, _) = crearRepositorioConTodosLosEstados(
+            usuario: DatosMock.usuarioReceptor
+        )
 
         let resultado = try await repositorio.listarMias(segmento: .completadas)
 
@@ -21,7 +25,9 @@ final class SolicitudesTests: XCTestCase {
     }
 
     func testCanceladasAgrupaRechazadaCanceladaYExpirada() async throws {
-        let (repositorio, _) = crearRepositorioConTodosLosEstados()
+        let (repositorio, _) = crearRepositorioConTodosLosEstados(
+            usuario: DatosMock.usuarioReceptor
+        )
 
         let resultado = try await repositorio.listarMias(segmento: .canceladas)
 
@@ -29,7 +35,9 @@ final class SolicitudesTests: XCTestCase {
     }
 
     func testPendientesDonanteContieneUnicamentePendiente() async throws {
-        let (repositorio, _) = crearRepositorioConTodosLosEstados()
+        let (repositorio, _) = crearRepositorioConTodosLosEstados(
+            usuario: DatosMock.usuarioDonante
+        )
 
         let resultado = try await repositorio.listarRecibidas(pendientes: true)
 
@@ -38,7 +46,9 @@ final class SolicitudesTests: XCTestCase {
     }
 
     func testRespondidasDonanteNoContienePendiente() async throws {
-        let (repositorio, _) = crearRepositorioConTodosLosEstados()
+        let (repositorio, _) = crearRepositorioConTodosLosEstados(
+            usuario: DatosMock.usuarioDonante
+        )
 
         let resultado = try await repositorio.listarRecibidas(pendientes: false)
 
@@ -71,7 +81,10 @@ final class SolicitudesTests: XCTestCase {
     func testCrearSolicitudLaAgregaAlEstadoCompartido() async throws {
         let publicacion = DatosMock.publicaciones[0]
         let estado = EstadoFoodLinkMock(publicaciones: [publicacion], solicitudes: [])
-        let repositorio = RepositorioSolicitudesMock(estado: estado)
+        let repositorio = RepositorioSolicitudesMock(
+            estado: estado,
+            almacenSesion: almacenSesion(usuario: DatosMock.usuarioReceptor)
+        )
         let casoUso = CrearSolicitudCasoUso(repositorio: repositorio)
         let nueva = NuevaSolicitud(
             publicacionId: publicacion.id,
@@ -98,7 +111,8 @@ final class SolicitudesTests: XCTestCase {
                 estado: EstadoFoodLinkMock(
                     publicaciones: [publicacion],
                     solicitudes: []
-                )
+                ),
+                almacenSesion: almacenSesion(usuario: DatosMock.usuarioReceptor)
             )
         )
         let nueva = NuevaSolicitud(
@@ -127,7 +141,8 @@ final class SolicitudesTests: XCTestCase {
                 estado: EstadoFoodLinkMock(
                     publicaciones: [publicacion],
                     solicitudes: []
-                )
+                ),
+                almacenSesion: almacenSesion(usuario: DatosMock.usuarioReceptor)
             )
         )
         let nueva = NuevaSolicitud(
@@ -156,7 +171,8 @@ final class SolicitudesTests: XCTestCase {
                 estado: EstadoFoodLinkMock(
                     publicaciones: [publicacion],
                     solicitudes: []
-                )
+                ),
+                almacenSesion: almacenSesion(usuario: DatosMock.usuarioReceptor)
             )
         )
         let nueva = NuevaSolicitud(
@@ -184,7 +200,10 @@ final class SolicitudesTests: XCTestCase {
             publicaciones: [publicacion],
             solicitudes: []
         )
-        let repositorio = RepositorioSolicitudesMock(estado: estado)
+        let repositorio = RepositorioSolicitudesMock(
+            estado: estado,
+            almacenSesion: almacenSesion(usuario: DatosMock.usuarioReceptor)
+        )
         let crear = CrearSolicitudCasoUso(repositorio: repositorio)
         let listar = ListarMisSolicitudesCasoUso(repositorio: repositorio)
         let nueva = NuevaSolicitud(
@@ -207,7 +226,10 @@ final class SolicitudesTests: XCTestCase {
 
     func testAceptarSolicitudActualizaEstadoCompartido() async throws {
         let estado = EstadoFoodLinkMock()
-        let repositorio = RepositorioSolicitudesMock(estado: estado)
+        let repositorio = RepositorioSolicitudesMock(
+            estado: estado,
+            almacenSesion: almacenSesion(usuario: DatosMock.usuarioDonante)
+        )
         let pendiente = try XCTUnwrap(
             estado.solicitudes.first(where: { $0.estado == .pendiente })
         )
@@ -225,7 +247,10 @@ final class SolicitudesTests: XCTestCase {
 
     func testRechazarSolicitudActualizaEstadoCompartido() async throws {
         let estado = EstadoFoodLinkMock()
-        let repositorio = RepositorioSolicitudesMock(estado: estado)
+        let repositorio = RepositorioSolicitudesMock(
+            estado: estado,
+            almacenSesion: almacenSesion(usuario: DatosMock.usuarioDonante)
+        )
         let pendiente = try XCTUnwrap(
             estado.solicitudes.first(where: { $0.estado == .pendiente })
         )
@@ -255,7 +280,11 @@ final class SolicitudesTests: XCTestCase {
             publicaciones: [publicacion],
             solicitudes: []
         )
-        let repositorio = RepositorioSolicitudesMock(estado: estado)
+        let sesion = almacenSesion(usuario: DatosMock.usuarioReceptor)
+        let repositorio = RepositorioSolicitudesMock(
+            estado: estado,
+            almacenSesion: sesion
+        )
         let crear = CrearSolicitudCasoUso(repositorio: repositorio)
         let listarDonante = ListarSolicitudesRecibidasCasoUso(repositorio: repositorio)
         let listarReceptor = ListarMisSolicitudesCasoUso(repositorio: repositorio)
@@ -271,6 +300,7 @@ final class SolicitudesTests: XCTestCase {
             nueva,
             cantidadDisponible: publicacion.cantidadDisponible
         )
+        try sesion.guardar(sesionPara(DatosMock.usuarioDonante))
         let recibidas = try await listarDonante.ejecutar(pendientes: true)
 
         XCTAssertEqual(recibidas.first?.id, creada.id)
@@ -278,6 +308,7 @@ final class SolicitudesTests: XCTestCase {
         _ = try await ResponderSolicitudCasoUso(repositorio: repositorio)
             .aceptar(id: creada.id)
 
+        try sesion.guardar(sesionPara(DatosMock.usuarioReceptor))
         let visibles = try await listarReceptor.ejecutar(segmento: .completadas)
         XCTAssertEqual(visibles.first?.id, creada.id)
         XCTAssertEqual(visibles.first?.estado, .aceptada)
@@ -285,7 +316,10 @@ final class SolicitudesTests: XCTestCase {
 
     func testNoPermiteResolverNuevamenteUnaSolicitudResuelta() async throws {
         let estado = EstadoFoodLinkMock()
-        let repositorio = RepositorioSolicitudesMock(estado: estado)
+        let repositorio = RepositorioSolicitudesMock(
+            estado: estado,
+            almacenSesion: almacenSesion(usuario: DatosMock.usuarioDonante)
+        )
         let pendiente = try XCTUnwrap(
             estado.solicitudes.first(where: { $0.estado == .pendiente })
         )
@@ -406,6 +440,9 @@ final class SolicitudesTests: XCTestCase {
         _ = try await escenario.repositorioSolicitudes.aceptar(
             id: escenario.solicitudes[0].id
         )
+        try escenario.almacenSesion.guardar(
+            sesionPara(DatosMock.usuarioReceptor)
+        )
         let nueva = NuevaSolicitud(
             publicacionId: escenario.publicacion.id,
             cantidad: 1,
@@ -428,6 +465,7 @@ final class SolicitudesTests: XCTestCase {
         publicacion: PublicacionAlimento,
         solicitudes: [SolicitudDonacion],
         estado: EstadoFoodLinkMock,
+        almacenSesion: AlmacenSesionMemoria,
         repositorioSolicitudes: RepositorioSolicitudesMock,
         repositorioPublicaciones: RepositorioPublicacionesMock
     ) {
@@ -442,6 +480,7 @@ final class SolicitudesTests: XCTestCase {
             unidad: base.unidad,
             fechaVencimiento: base.fechaVencimiento,
             fechaRecojo: base.fechaRecojo,
+            donanteId: DatosMock.usuarioDonante.id,
             donanteNombre: base.donanteNombre,
             donanteTipo: base.donanteTipo,
             distrito: base.distrito,
@@ -459,6 +498,7 @@ final class SolicitudesTests: XCTestCase {
                 id: UUID(),
                 publicacionId: publicacion.id,
                 publicacionTitulo: publicacion.titulo,
+                solicitanteId: DatosMock.usuarioReceptor.id,
                 solicitanteNombre: "Centro comunitario",
                 cantidadSolicitada: cantidad,
                 unidad: publicacion.unidad,
@@ -472,16 +512,26 @@ final class SolicitudesTests: XCTestCase {
             publicaciones: [publicacion],
             solicitudes: solicitudes
         )
+        let sesion = almacenSesion(usuario: DatosMock.usuarioDonante)
         return (
             publicacion,
             solicitudes,
             estado,
-            RepositorioSolicitudesMock(estado: estado),
-            RepositorioPublicacionesMock(estado: estado)
+            sesion,
+            RepositorioSolicitudesMock(
+                estado: estado,
+                almacenSesion: sesion
+            ),
+            RepositorioPublicacionesMock(
+                estado: estado,
+                almacenSesion: sesion
+            )
         )
     }
 
-    private func crearRepositorioConTodosLosEstados()
+    private func crearRepositorioConTodosLosEstados(
+        usuario: UsuarioResumen
+    )
         -> (RepositorioSolicitudesMock, EstadoFoodLinkMock) {
         let publicacion = DatosMock.publicaciones[0]
         let solicitudes = EstadoSolicitud.allCases.map { estado in
@@ -489,6 +539,7 @@ final class SolicitudesTests: XCTestCase {
                 id: UUID(),
                 publicacionId: publicacion.id,
                 publicacionTitulo: publicacion.titulo,
+                solicitanteId: DatosMock.usuarioReceptor.id,
                 solicitanteNombre: "Centro comunitario",
                 cantidadSolicitada: 2,
                 unidad: publicacion.unidad,
@@ -504,7 +555,13 @@ final class SolicitudesTests: XCTestCase {
             publicaciones: [publicacion],
             solicitudes: solicitudes
         )
-        return (RepositorioSolicitudesMock(estado: estado), estado)
+        return (
+            RepositorioSolicitudesMock(
+                estado: estado,
+                almacenSesion: almacenSesion(usuario: usuario)
+            ),
+            estado
+        )
     }
 }
 
@@ -519,6 +576,18 @@ private func XCTAssertThrowsErrorAsync(
     } catch {
         XCTAssertNotNil(error as? ErrorAplicacion, file: file, line: line)
     }
+}
+
+private func almacenSesion(usuario: UsuarioResumen) -> AlmacenSesionMemoria {
+    AlmacenSesionMemoria(sesionInicial: sesionPara(usuario))
+}
+
+private func sesionPara(_ usuario: UsuarioResumen) -> SesionUsuario {
+    SesionUsuario(
+        accessToken: "test",
+        refreshToken: "test",
+        usuario: usuario
+    )
 }
 
 private final class RepositorioSolicitudesContador: RepositorioSolicitudes {
@@ -536,6 +605,7 @@ private final class RepositorioSolicitudesContador: RepositorioSolicitudes {
             id: UUID(),
             publicacionId: publicacion.id,
             publicacionTitulo: publicacion.titulo,
+            solicitanteId: DatosMock.usuarioReceptor.id,
             solicitanteNombre: "Receptor actual",
             cantidadSolicitada: nuevaSolicitud.cantidad,
             unidad: publicacion.unidad,

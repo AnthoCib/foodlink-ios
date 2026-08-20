@@ -11,17 +11,21 @@ public final class RepositorioSolicitudesMock:
     RepositorioSolicitudes {
 
     private let estado: EstadoFoodLinkMock
+    private let almacenSesion: any AlmacenSesion
 
     public init(
-        estado: EstadoFoodLinkMock = EstadoFoodLinkMock()
+        estado: EstadoFoodLinkMock = EstadoFoodLinkMock(),
+        almacenSesion: any AlmacenSesion
     ) {
         self.estado = estado
+        self.almacenSesion = almacenSesion
     }
 
     public func crear(
         _ nuevaSolicitud: NuevaSolicitud
     ) async throws -> SolicitudDonacion {
-        try estado.actualizar { publicaciones, solicitudes in
+        let usuario = try usuarioActual(rol: .receptor)
+        return try estado.actualizar { publicaciones, solicitudes in
             guard let publicacion = publicaciones.first(
                 where: { $0.id == nuevaSolicitud.publicacionId }
             ) else {
@@ -40,7 +44,8 @@ public final class RepositorioSolicitudesMock:
                 id: UUID(),
                 publicacionId: nuevaSolicitud.publicacionId,
                 publicacionTitulo: publicacion.titulo,
-                solicitanteNombre: "Usuario receptor",
+                solicitanteId: usuario.id,
+                solicitanteNombre: usuario.nombre,
                 cantidadSolicitada: nuevaSolicitud.cantidad,
                 unidad: publicacion.unidad,
                 beneficiariosEstimados: nuevaSolicitud.beneficiariosEstimados,
@@ -58,8 +63,10 @@ public final class RepositorioSolicitudesMock:
     public func listarMias(
         segmento: SegmentoSolicitudes
     ) async throws -> [SolicitudDonacion] {
+        let usuario = try usuarioActual(rol: .receptor)
 
-        estado.solicitudes.filter { solicitud in
+        return estado.solicitudes.filter { solicitud in
+            guard solicitud.solicitanteId == usuario.id else { return false }
 
             switch segmento {
 
@@ -82,11 +89,16 @@ public final class RepositorioSolicitudesMock:
     public func listarRecibidas(
         pendientes: Bool
     ) async throws -> [SolicitudDonacion] {
+        let usuario = try usuarioActual(rol: .donante)
 
-        let publicacionesConocidas = Set(estado.publicaciones.map(\.id))
+        let publicacionesPropias = Set(
+            estado.publicaciones
+                .filter { $0.donanteId == usuario.id }
+                .map(\.id)
+        )
 
         return estado.solicitudes.filter { solicitud in
-            guard publicacionesConocidas.contains(solicitud.publicacionId) else {
+            guard publicacionesPropias.contains(solicitud.publicacionId) else {
                 return false
             }
 
@@ -106,7 +118,8 @@ public final class RepositorioSolicitudesMock:
     public func aceptar(
         id: UUID
     ) async throws -> SolicitudDonacion {
-        try estado.actualizar { publicaciones, solicitudes in
+        let usuario = try usuarioActual(rol: .donante)
+        return try estado.actualizar { publicaciones, solicitudes in
             guard let indiceSolicitud = solicitudes.firstIndex(
                 where: { $0.id == id }
             ) else {
@@ -116,12 +129,6 @@ public final class RepositorioSolicitudesMock:
             }
 
             let solicitud = solicitudes[indiceSolicitud]
-            guard solicitud.estado == .pendiente else {
-                throw ErrorAplicacion.validacion(
-                    "La solicitud ya fue resuelta."
-                )
-            }
-
             guard let indicePublicacion = publicaciones.firstIndex(
                 where: { $0.id == solicitud.publicacionId }
             ) else {
@@ -131,6 +138,14 @@ public final class RepositorioSolicitudesMock:
             }
 
             let publicacion = publicaciones[indicePublicacion]
+            guard publicacion.donanteId == usuario.id else {
+                throw ErrorAplicacion.prohibido
+            }
+            guard solicitud.estado == .pendiente else {
+                throw ErrorAplicacion.validacion(
+                    "La solicitud ya fue resuelta."
+                )
+            }
             guard solicitud.cantidadSolicitada <= publicacion.cantidadDisponible else {
                 throw ErrorAplicacion.validacion(
                     "No hay stock suficiente para aceptar la solicitud."
@@ -158,20 +173,23 @@ public final class RepositorioSolicitudesMock:
         id: UUID,
         motivo: String?
     ) async throws -> SolicitudDonacion {
+        let usuario = try usuarioActual(rol: .donante)
 
-        try cambiarEstado(
+        return try cambiarEstado(
             id: id,
             estadoNuevo: .rechazada,
-            motivo: motivo
+            motivo: motivo,
+            donanteId: usuario.id
         )
     }
 
     private func cambiarEstado(
         id: UUID,
         estadoNuevo: EstadoSolicitud,
-        motivo: String?
+        motivo: String?,
+        donanteId: UUID
     ) throws -> SolicitudDonacion {
-        try estado.actualizar { _, solicitudes in
+        try estado.actualizar { publicaciones, solicitudes in
             guard let indice = solicitudes.firstIndex(
                 where: { $0.id == id }
             ) else {
@@ -181,6 +199,16 @@ public final class RepositorioSolicitudesMock:
             }
 
             let actual = solicitudes[indice]
+            guard let publicacion = publicaciones.first(
+                where: { $0.id == actual.publicacionId }
+            ) else {
+                throw ErrorAplicacion.noEncontrado(
+                    "No se encontró la publicación."
+                )
+            }
+            guard publicacion.donanteId == donanteId else {
+                throw ErrorAplicacion.prohibido
+            }
             guard actual.estado == .pendiente else {
                 throw ErrorAplicacion.validacion(
                     "La solicitud ya fue resuelta."
@@ -212,6 +240,7 @@ private extension PublicacionAlimento {
             unidad: unidad,
             fechaVencimiento: fechaVencimiento,
             fechaRecojo: fechaRecojo,
+            donanteId: donanteId,
             donanteNombre: donanteNombre,
             donanteTipo: donanteTipo,
             distrito: distrito,
@@ -237,6 +266,7 @@ private extension SolicitudDonacion {
             publicacionId: publicacionId,
             publicacionTitulo: publicacionTitulo,
             imagenURL: imagenURL,
+            solicitanteId: solicitanteId,
             solicitanteNombre: solicitanteNombre,
             cantidadSolicitada: cantidadSolicitada,
             unidad: unidad,
@@ -247,5 +277,17 @@ private extension SolicitudDonacion {
             estado: estado,
             fechaCreacion: fechaCreacion
         )
+    }
+}
+
+private extension RepositorioSolicitudesMock {
+    func usuarioActual(rol: RolUsuario) throws -> UsuarioResumen {
+        guard let usuario = try almacenSesion.obtener()?.usuario else {
+            throw ErrorAplicacion.noAutorizado
+        }
+        guard usuario.rol == rol else {
+            throw ErrorAplicacion.prohibido
+        }
+        return usuario
     }
 }
