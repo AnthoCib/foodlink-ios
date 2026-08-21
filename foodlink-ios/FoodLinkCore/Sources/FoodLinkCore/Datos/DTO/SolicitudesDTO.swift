@@ -85,8 +85,8 @@ struct PublicacionResponseDTO: Decodable {
     let fechaVencimiento: Date
     let estado: EstadoPublicacion
     let imagenUrl: URL?
-    let direccionRecojo: String
-    let distrito: String
+    let direccionRecojo: String?
+    let distrito: String?
     let latitud: Double
     let longitud: Double
 }

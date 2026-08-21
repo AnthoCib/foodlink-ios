@@ -88,11 +88,13 @@ final class ExplorarViewController: UIViewController {
                 items = publicaciones
                 actualizarEstadoVacio()
 
-                print("📱 EXPLORAR RECIBIÓ \(publicaciones.count) PUBLICACIONES")
+#if DEBUG
+                print("EXPLORAR RECIBIÓ \(publicaciones.count) PUBLICACIONES")
 
                 publicaciones.forEach {
                     print("• \($0.titulo) - \($0.id)")
                 }
+#endif
 
 
                 tableView.reloadData()

@@ -14,10 +14,12 @@ public final class ExplorarViewModel {
     public func cargar() async {
         estado = .cargando
         do {
-            async let categoriasCarga = casoUso.listarCategorias()
-            async let publicacionesCarga = casoUso.ejecutar(filtro: filtro)
-            categorias = try await categoriasCarga
-            publicaciones = try await publicacionesCarga
+            publicaciones = try await casoUso.ejecutar(filtro: filtro)
+#if DEBUG
+            print("EXPLORAR VIEWMODEL RECIBIÓ \(publicaciones.count) PUBLICACIONES")
+#endif
+            // El catálogo alimenta filtros, pero no debe descartar publicaciones válidas.
+            categorias = (try? await casoUso.listarCategorias()) ?? []
             estado = .exito(publicaciones)
         } catch {
             estado = .error(error.localizedDescription)
@@ -38,6 +40,9 @@ public final class ExplorarViewModel {
         estado = .cargando
         do {
             publicaciones = try await casoUso.ejecutar(filtro: filtro)
+#if DEBUG
+            print("EXPLORAR VIEWMODEL RECIBIÓ \(publicaciones.count) PUBLICACIONES")
+#endif
             estado = .exito(publicaciones)
         } catch {
             estado = .error(error.localizedDescription)

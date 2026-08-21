@@ -84,7 +84,15 @@ public final class RepositorioPublicacionesRemoto: RepositorioPublicaciones {
             SolicitudHTTP(ruta: RutasAPI.publicaciones, metodo: .get, parametros: parametros, requiereAutenticacion: false),
             como: RespuestaAPI<Pagina<PublicacionResponseDTO>>.self
         )
-        return try (respuesta.datos?.contenido ?? []).map(mapearPublicacion)
+        let dtos = respuesta.datos?.contenido ?? []
+#if DEBUG
+        print("REMOTE DTO PUBLICACIONES: \(dtos.count)")
+#endif
+        let publicaciones = dtos.map(mapearPublicacion)
+#if DEBUG
+        print("REMOTE PUBLICACIONES MAPEADAS: \(publicaciones.count)")
+#endif
+        return publicaciones
     }
 
     public func buscarCercanas(coordenada: Coordenada, radioKm: Double) async throws -> [PublicacionAlimento] {
@@ -125,7 +133,7 @@ public final class RepositorioPublicacionesRemoto: RepositorioPublicaciones {
             como: RespuestaAPI<PublicacionResponseDTO>.self
         )
         guard let dto = respuesta.datos else { throw ErrorAplicacion.noEncontrado("No se encontró la publicación.") }
-        return try mapearPublicacion(dto)
+        return mapearPublicacion(dto)
     }
 
     public func publicar(_ nueva: NuevaPublicacion) async throws -> PublicacionAlimento {
@@ -155,7 +163,7 @@ public final class RepositorioPublicacionesRemoto: RepositorioPublicaciones {
             como: RespuestaAPI<PublicacionResponseDTO>.self
         )
         guard let creada = respuesta.datos else { throw ErrorAplicacion.respuestaInvalida }
-        return try mapearPublicacion(creada)
+        return mapearPublicacion(creada)
     }
 
     public func obtenerInicioReceptor() async throws -> InicioReceptor {
@@ -176,7 +184,7 @@ public final class RepositorioPublicacionesRemoto: RepositorioPublicaciones {
         )
     }
 
-    private func mapearPublicacion(_ dto: PublicacionResponseDTO) throws -> PublicacionAlimento {
+    private func mapearPublicacion(_ dto: PublicacionResponseDTO) -> PublicacionAlimento {
         PublicacionAlimento(
             id: dto.id,
             titulo: dto.titulo,
@@ -186,14 +194,18 @@ public final class RepositorioPublicacionesRemoto: RepositorioPublicaciones {
             cantidadDisponible: dto.cantidadDisponible,
             unidad: dto.unidadMedida,
             fechaVencimiento: dto.fechaVencimiento,
+            fechaRecojo: nil,
             donanteId: dto.donanteId,
             donanteNombre: dto.donanteNombre,
             donanteTipo: "DONANTE",
-            distrito: dto.distrito,
+            distrito: dto.distrito ?? "Sin distrito especificado",
             direccionReferencia: dto.direccionRecojo,
-            coordenada: try Coordenada(latitud: dto.latitud, longitud: dto.longitud),
+            coordenada: try? Coordenada(latitud: dto.latitud, longitud: dto.longitud),
+            distanciaKilometros: nil,
             imagenesURL: dto.imagenUrl.map { [$0] } ?? [],
-            estado: dto.estado
+            estado: dto.estado,
+            calificacion: nil,
+            cantidadResenas: nil
         )
     }
 }
