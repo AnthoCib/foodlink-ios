@@ -123,8 +123,9 @@ final class InicioDonanteViewController: UIViewController {
             case .exito(let data):
                 lblPublicaciones.text = "\(data.donacionesRecientes.count)"
                 lblSolicitudesPendientes.text = "\(data.solicitudesPendientes)"
-            case .error(let mensaje):
-                mostrarAlertaFoodLink(mensaje: mensaje)
+            case .error:
+                lblPublicaciones.text = "0"
+                lblSolicitudesPendientes.text = "0"
             case .inactivo, .cargando:
                 break
             }

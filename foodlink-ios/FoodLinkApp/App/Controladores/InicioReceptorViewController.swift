@@ -142,8 +142,8 @@ final class InicioReceptorViewController: UIViewController {
             switch estado {
             case .exito(let data):
                 lblAlimentosDisponibles.text = "\(data.publicacionesCercanas.count)"
-            case .error(let mensaje):
-                mostrarAlertaFoodLink(mensaje: mensaje)
+            case .error:
+                lblAlimentosDisponibles.text = "0"
             case .inactivo, .cargando:
                 break
             }

@@ -164,6 +164,11 @@ public final class PublicarAlimentoViewModel {
                 )
             }
 
+            let distritoLimpio = distrito.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !distritoLimpio.isEmpty else {
+                throw ErrorAplicacion.validacion("Ingresa un distrito válido.")
+            }
+
             // Coordenada
             guard let coordenada else {
                 throw ErrorAplicacion.validacion(
@@ -181,7 +186,7 @@ public final class PublicarAlimentoViewModel {
                 fechaVencimiento: fechaVencimiento,
                 fechaRecojo: fechaRecojo,
                 direccion: direccionLimpia,
-                distrito: distrito,
+                distrito: distritoLimpio,
                 coordenada: coordenada,
                 imagenes: imagenes
             )

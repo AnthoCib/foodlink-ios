@@ -46,21 +46,31 @@ public final class RepositorioPublicacionesRemoto: RepositorioPublicaciones {
     public init(cliente: any ClienteHTTP) { self.cliente = cliente }
 
     public func listarCategorias() async throws -> [CategoriaAlimento] {
-        let respuesta: RespuestaAPI<[CategoriaResponseDTO]> = try await cliente.ejecutar(
-            SolicitudHTTP(ruta: RutasAPI.categorias, metodo: .get, requiereAutenticacion: false),
-            como: RespuestaAPI<[CategoriaResponseDTO]>.self
+        let respuesta: RespuestaAPI<Pagina<CategoriaResponseDTO>> = try await cliente.ejecutar(
+            SolicitudHTTP(
+                ruta: RutasAPI.categorias,
+                metodo: .get,
+                parametros: [URLQueryItem(name: "size", value: "100")],
+                requiereAutenticacion: false
+            ),
+            como: RespuestaAPI<Pagina<CategoriaResponseDTO>>.self
         )
-        return (respuesta.datos ?? []).filter(\.activo).map {
+        return (respuesta.datos?.contenido ?? []).filter(\.activo).map {
             CategoriaAlimento(id: $0.id, codigo: $0.codigo, nombre: $0.nombre, icono: nil)
         }
     }
 
     public func listarUnidadesMedida() async throws -> [UnidadMedida] {
-        let respuesta: RespuestaAPI<[UnidadMedidaResponseDTO]> = try await cliente.ejecutar(
-            SolicitudHTTP(ruta: RutasAPI.unidadesMedida, metodo: .get, requiereAutenticacion: false),
-            como: RespuestaAPI<[UnidadMedidaResponseDTO]>.self
+        let respuesta: RespuestaAPI<Pagina<UnidadMedidaResponseDTO>> = try await cliente.ejecutar(
+            SolicitudHTTP(
+                ruta: RutasAPI.unidadesMedida,
+                metodo: .get,
+                parametros: [URLQueryItem(name: "size", value: "100")],
+                requiereAutenticacion: false
+            ),
+            como: RespuestaAPI<Pagina<UnidadMedidaResponseDTO>>.self
         )
-        return (respuesta.datos ?? []).filter(\.activo).map {
+        return (respuesta.datos?.contenido ?? []).filter(\.activo).map {
             UnidadMedida(id: $0.id, codigo: $0.codigo, nombre: $0.nombre, tipo: $0.tipo)
         }
     }
@@ -121,6 +131,11 @@ public final class RepositorioPublicacionesRemoto: RepositorioPublicaciones {
     public func publicar(_ nueva: NuevaPublicacion) async throws -> PublicacionAlimento {
         guard let unidadMedidaId = nueva.unidadMedidaId else {
             throw ErrorAplicacion.validacion("Selecciona una unidad de medida válida.")
+        }
+        guard !nueva.titulo.isEmpty, !nueva.descripcion.isEmpty,
+              nueva.cantidad > 0, nueva.fechaVencimiento > Date(),
+              !nueva.direccion.isEmpty, !nueva.distrito.isEmpty else {
+            throw ErrorAplicacion.validacion("Completa todos los campos obligatorios de la publicación.")
         }
         let dto = CrearPublicacionRequestDTO(
             categoriaId: nueva.categoriaId,

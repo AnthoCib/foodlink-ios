@@ -109,10 +109,12 @@ public final class ClienteURLSession: ClienteHTTP {
         }
 
         do {
+            registrarSolicitudDebug(peticion)
             let (datos, respuesta) = try await sesion.data(for: peticion)
             guard let respuestaHTTP = respuesta as? HTTPURLResponse else {
                 throw ErrorAplicacion.respuestaInvalida
             }
+            registrarRespuestaDebug(respuestaHTTP, datos: datos)
 
             guard (200...299).contains(respuestaHTTP.statusCode) else {
                 throw mapearError(codigo: respuestaHTTP.statusCode, datos: datos)
@@ -132,7 +134,10 @@ public final class ClienteURLSession: ClienteHTTP {
 
     private func mapearError(codigo: Int, datos: Data) -> ErrorAplicacion {
         let apiError = try? decodificador.decode(RespuestaAPIError.self, from: datos)
-        let mensaje = apiError?.errores.first?.mensaje
+        let detalleValidacion = apiError?.errores
+            .map { "\($0.campo): \($0.mensaje)" }
+            .joined(separator: "\n")
+        let mensaje = (detalleValidacion?.isEmpty == false ? detalleValidacion : nil)
             ?? apiError?.mensaje
             ?? "El servidor respondió con el código \(codigo)."
 
@@ -143,6 +148,48 @@ public final class ClienteURLSession: ClienteHTTP {
         case 409: return .conflicto(mensaje)
         default: return .servidor(codigo: codigo, mensaje: mensaje)
         }
+    }
+
+    private func registrarSolicitudDebug(_ request: URLRequest) {
+#if DEBUG
+        print("[FoodLink HTTP] \(request.httpMethod ?? "?") \(request.url?.absoluteString ?? "?")")
+        if let body = request.httpBody {
+            print("[FoodLink HTTP] REQUEST \(jsonSanitizado(body))")
+        }
+#endif
+    }
+
+    private func registrarRespuestaDebug(_ response: HTTPURLResponse, datos: Data) {
+#if DEBUG
+        print("[FoodLink HTTP] STATUS \(response.statusCode)")
+        print("[FoodLink HTTP] RESPONSE \(jsonSanitizado(datos))")
+#endif
+    }
+
+    private func jsonSanitizado(_ data: Data) -> String {
+        guard let object = try? JSONSerialization.jsonObject(with: data) else {
+            return String(data: data, encoding: .utf8) ?? "<datos no textuales>"
+        }
+        let sanitized = sanitizar(object)
+        guard let result = try? JSONSerialization.data(withJSONObject: sanitized, options: [.sortedKeys]),
+              let text = String(data: result, encoding: .utf8) else { return "<JSON>" }
+        return text
+    }
+
+    private func sanitizar(_ value: Any) -> Any {
+        if let dictionary = value as? [String: Any] {
+            return dictionary.reduce(into: [String: Any]()) { result, entry in
+                let key = entry.key
+                let normalized = key.lowercased()
+                if ["contrasena", "password", "accesstoken", "refreshtoken", "authorization"].contains(normalized) {
+                    result[key] = "<redactado>"
+                } else {
+                    result[key] = sanitizar(entry.value)
+                }
+            }
+        }
+        if let array = value as? [Any] { return array.map(sanitizar) }
+        return value
     }
 }
 
