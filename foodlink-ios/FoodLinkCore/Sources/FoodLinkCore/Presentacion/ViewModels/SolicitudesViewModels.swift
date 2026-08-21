@@ -102,6 +102,7 @@ public final class SolicitudesRecibidasViewModel {
     public private(set) var estado: EstadoCarga<[SolicitudDonacion]> = .inactivo { didSet { alCambiarEstado?(estado) } }
     public var alCambiarEstado: ((EstadoCarga<[SolicitudDonacion]>) -> Void)?
     public var alMostrarMensaje: ((String) -> Void)?
+    public var alResponder: ((UUID, EstadoSolicitud) -> Void)?
 
     public init(
         listarCasoUso: ListarSolicitudesRecibidasCasoUso,
@@ -120,6 +121,7 @@ public final class SolicitudesRecibidasViewModel {
     public func aceptar(id: UUID) async {
         do {
             _ = try await responderCasoUso.aceptar(id: id)
+            alResponder?(id, .aceptada)
             alMostrarMensaje?("Solicitud aceptada.")
             await cargar()
         } catch { alMostrarMensaje?(error.localizedDescription) }
@@ -128,6 +130,7 @@ public final class SolicitudesRecibidasViewModel {
     public func rechazar(id: UUID, motivo: String?) async {
         do {
             _ = try await responderCasoUso.rechazar(id: id, motivo: motivo)
+            alResponder?(id, .rechazada)
             alMostrarMensaje?("Solicitud rechazada.")
             await cargar()
         } catch { alMostrarMensaje?(error.localizedDescription) }

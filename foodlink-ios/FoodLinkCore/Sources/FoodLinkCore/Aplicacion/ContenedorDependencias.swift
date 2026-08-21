@@ -343,7 +343,8 @@ public extension ContenedorDependencias {
                 PublicarAlimentoCasoUso(
                     repositorio:
                         publicaciones
-                )
+                ),
+            repositorio: publicaciones
         )
     }
 

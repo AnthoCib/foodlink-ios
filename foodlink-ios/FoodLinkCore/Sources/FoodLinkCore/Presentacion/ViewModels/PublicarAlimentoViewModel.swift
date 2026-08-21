@@ -4,6 +4,7 @@ import Foundation
 public final class PublicarAlimentoViewModel {
 
     private let casoUso: PublicarAlimentoCasoUso
+    private let repositorio: any RepositorioPublicaciones
     private var publicando = false
 
     public var titulo = ""
@@ -11,6 +12,8 @@ public final class PublicarAlimentoViewModel {
     public var categoriaId: UUID?
     public var cantidadTexto = ""
     public var unidad = "unidades"
+    public var unidadMedidaId: UUID?
+    public var distrito = "Ventanilla"
 
     public var fechaVencimiento =
         Date().addingTimeInterval(86400)
@@ -34,8 +37,21 @@ public final class PublicarAlimentoViewModel {
     public var alPublicar:
         ((PublicacionAlimento) -> Void)?
 
-    public init(casoUso: PublicarAlimentoCasoUso) {
+    public var alCargarCatalogos: (([CategoriaAlimento], [UnidadMedida]) -> Void)?
+
+    public init(casoUso: PublicarAlimentoCasoUso, repositorio: any RepositorioPublicaciones) {
         self.casoUso = casoUso
+        self.repositorio = repositorio
+    }
+
+    public func cargarCatalogos() async {
+        do {
+            async let categorias = repositorio.listarCategorias()
+            async let unidades = repositorio.listarUnidadesMedida()
+            alCargarCatalogos?(try await categorias, try await unidades)
+        } catch {
+            estado = .error(error.localizedDescription)
+        }
     }
 
     // MARK: - Imágenes
@@ -161,9 +177,11 @@ public final class PublicarAlimentoViewModel {
                 categoriaId: categoriaId,
                 cantidad: cantidad,
                 unidad: unidad,
+                unidadMedidaId: unidadMedidaId,
                 fechaVencimiento: fechaVencimiento,
                 fechaRecojo: fechaRecojo,
                 direccion: direccionLimpia,
+                distrito: distrito,
                 coordenada: coordenada,
                 imagenes: imagenes
             )

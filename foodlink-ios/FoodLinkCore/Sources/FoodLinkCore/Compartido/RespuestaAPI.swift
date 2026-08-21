@@ -4,7 +4,7 @@ public struct RespuestaAPI<Datos: Decodable>: Decodable {
     public let exito: Bool
     public let mensaje: String
     public let datos: Datos?
-    public let errores: [String]
+    public let errores: [CampoErrorAPI]
     public let fecha: String?
     public let trazaId: String?
 
@@ -12,7 +12,7 @@ public struct RespuestaAPI<Datos: Decodable>: Decodable {
         exito: Bool,
         mensaje: String,
         datos: Datos?,
-        errores: [String] = [],
+        errores: [CampoErrorAPI] = [],
         fecha: String? = nil,
         trazaId: String? = nil
     ) {
@@ -23,6 +23,11 @@ public struct RespuestaAPI<Datos: Decodable>: Decodable {
         self.fecha = fecha
         self.trazaId = trazaId
     }
+}
+
+public struct CampoErrorAPI: Decodable, Equatable {
+    public let campo: String
+    public let mensaje: String
 }
 
 public struct ErrorAPI: Decodable {
@@ -60,18 +65,27 @@ public struct Pagina<Elemento: Decodable>: Decodable {
     public let tamano: Int
     public let totalElementos: Int
     public let totalPaginas: Int
+    public let ultima: Bool
 
     public init(
         contenido: [Elemento],
         pagina: Int,
         tamano: Int,
         totalElementos: Int,
-        totalPaginas: Int
+        totalPaginas: Int,
+        ultima: Bool
     ) {
         self.contenido = contenido
         self.pagina = pagina
         self.tamano = tamano
         self.totalElementos = totalElementos
         self.totalPaginas = totalPaginas
+        self.ultima = ultima
+    }
+
+
+    enum CodingKeys: String, CodingKey {
+        case contenido, pagina, totalElementos, totalPaginas, ultima
+        case tamano = "tamanio"
     }
 }

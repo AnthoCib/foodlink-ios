@@ -101,6 +101,7 @@ final class SolicitarDonacionViewController: UIViewController {
                 cantidad: solicitud.cantidadSolicitada,
                 unidad: solicitud.unidad
             )
+            AppDependencies.registrarSolicitudFirebase(solicitud)
         }
 
         viewModel.alCambiarEstado = { [weak self] estado in

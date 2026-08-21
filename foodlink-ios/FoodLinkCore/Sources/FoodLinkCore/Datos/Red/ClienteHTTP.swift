@@ -65,7 +65,17 @@ public final class ClienteURLSession: ClienteHTTP {
 
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
-        decoder.dateDecodingStrategy = .iso8601
+        decoder.dateDecodingStrategy = .custom { decoder in
+            let container = try decoder.singleValueContainer()
+            let value = try container.decode(String.self)
+            let fractional = ISO8601DateFormatter()
+            fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            if let date = fractional.date(from: value) { return date }
+            let standard = ISO8601DateFormatter()
+            standard.formatOptions = [.withInternetDateTime]
+            if let date = standard.date(from: value) { return date }
+            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Fecha ISO-8601 inválida")
+        }
         self.decodificador = decoder
     }
 
@@ -121,8 +131,8 @@ public final class ClienteURLSession: ClienteHTTP {
     }
 
     private func mapearError(codigo: Int, datos: Data) -> ErrorAplicacion {
-        let apiError = try? decodificador.decode(ErrorAPI.self, from: datos)
-        let mensaje = apiError?.erroresValidacion.first
+        let apiError = try? decodificador.decode(RespuestaAPIError.self, from: datos)
+        let mensaje = apiError?.errores.first?.mensaje
             ?? apiError?.mensaje
             ?? "El servidor respondió con el código \(codigo)."
 
@@ -134,4 +144,9 @@ public final class ClienteURLSession: ClienteHTTP {
         default: return .servidor(codigo: codigo, mensaje: mensaje)
         }
     }
+}
+
+private struct RespuestaAPIError: Decodable {
+    let mensaje: String
+    let errores: [CampoErrorAPI]
 }

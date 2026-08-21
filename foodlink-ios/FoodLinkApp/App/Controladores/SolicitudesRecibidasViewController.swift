@@ -71,6 +71,10 @@ final class SolicitudesRecibidasViewController: UIViewController {
             }
             self?.mostrarAlertaFoodLink(mensaje: mensaje)
         }
+
+        viewModel.alResponder = { id, estado in
+            AppDependencies.registrarRespuestaFirebase(solicitudId: id, estado: estado)
+        }
     }
 
     private func actualizarEstadoVacio() {
@@ -99,21 +103,29 @@ final class SolicitudesRecibidasViewController: UIViewController {
     private func rechazar(_ item: SolicitudDonacion) {
         let alerta = UIAlertController(
             title: "Rechazar solicitud",
-            message: "Puedes indicar un motivo.",
+            message: "Indica el motivo del rechazo (máximo 500 caracteres).",
             preferredStyle: .alert
         )
-        alerta.addTextField { $0.placeholder = "Motivo (opcional)" }
+        alerta.addTextField {
+            $0.placeholder = "Motivo obligatorio"
+            $0.autocapitalizationType = .sentences
+        }
         alerta.addAction(UIAlertAction(title: "Cancelar", style: .cancel))
         alerta.addAction(UIAlertAction(title: "Rechazar", style: .destructive) { [weak self] _ in
             guard let self else { return }
             guard !self.respondiendo else { return }
+            let motivo = alerta.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard !motivo.isEmpty, motivo.count <= 500 else {
+                self.mostrarAlertaFoodLink(mensaje: "Ingresa un motivo de hasta 500 caracteres.")
+                return
+            }
             self.respondiendo = true
             self.indicadorCarga.startAnimating()
             self.tableView.isUserInteractionEnabled = false
             Task {
                 await self.viewModel.rechazar(
                     id: item.id,
-                    motivo: alerta.textFields?.first?.text
+                    motivo: motivo
                 )
             }
         })

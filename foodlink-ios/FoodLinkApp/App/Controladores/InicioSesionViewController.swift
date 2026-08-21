@@ -105,6 +105,7 @@ final class InicioSesionViewController: UIViewController {
 
                self.alIniciarSesion?(sesion)
                AnalyticsFoodLink.registrarLogin(rol: sesion.usuario.rol.rawValue)
+               AppDependencies.registrarLoginFirebase(sesion)
            }
        }
 

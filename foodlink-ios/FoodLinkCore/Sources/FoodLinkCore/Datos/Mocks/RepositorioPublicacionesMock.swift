@@ -20,6 +20,17 @@ public final class RepositorioPublicacionesMock:
         DatosMock.categorias
     }
 
+    public func listarUnidadesMedida() async throws -> [UnidadMedida] {
+        DatosMock.unidades.enumerated().map { index, nombre in
+            UnidadMedida(
+                id: UUID(uuidString: String(format: "30000000-0000-0000-0000-%012d", index + 1))!,
+                codigo: nombre.uppercased(),
+                nombre: nombre,
+                tipo: "CANTIDAD"
+            )
+        }
+    }
+
     public func buscar(
         filtro: FiltroPublicacion
     ) async throws -> [PublicacionAlimento] {

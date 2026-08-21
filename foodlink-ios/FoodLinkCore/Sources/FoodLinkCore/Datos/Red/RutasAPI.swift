@@ -1,12 +1,10 @@
 public enum RutasAPI {
     // Cambia estas rutas si Swagger/OpenAPI usa nombres diferentes.
     public static let iniciarSesion = "/api/v1/autenticacion/login"
-    public static let cerrarSesion = "/api/v1/autenticacion/logout"
-    public static let categorias = "/api/v1/catalogos/categorias"
+    public static let categorias = "/api/v1/categorias"
+    public static let unidadesMedida = "/api/v1/unidades-medida"
     public static let publicaciones = "/api/v1/publicaciones"
     public static let publicacionesCercanas = "/api/v1/publicaciones/cercanas"
-    public static let inicioReceptor = "/api/v1/inicio/receptor"
-    public static let inicioDonante = "/api/v1/inicio/donante"
     public static let misSolicitudes = "/api/v1/solicitudes/mias"
     public static let solicitudesRecibidas = "/api/v1/solicitudes/recibidas"
     public static let notificaciones = "/api/v1/notificaciones"
@@ -26,6 +24,10 @@ public enum RutasAPI {
 
     public static func rechazarSolicitud(_ id: String) -> String {
         "/api/v1/solicitudes/\(id)/rechazar"
+    }
+
+    public static func cancelarSolicitud(_ id: String) -> String {
+        "/api/v1/solicitudes/\(id)/cancelar"
     }
 
     public static func leerNotificacion(_ id: String) -> String {

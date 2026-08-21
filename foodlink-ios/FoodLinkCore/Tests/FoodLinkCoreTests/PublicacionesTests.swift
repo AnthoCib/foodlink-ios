@@ -67,7 +67,8 @@ final class PublicacionesTests: XCTestCase {
     func testDoblePublicacionSoloCreaUna() async throws {
         let repositorio = RepositorioPublicacionesContador()
         let viewModel = PublicarAlimentoViewModel(
-            casoUso: PublicarAlimentoCasoUso(repositorio: repositorio)
+            casoUso: PublicarAlimentoCasoUso(repositorio: repositorio),
+            repositorio: repositorio
         )
         viewModel.titulo = "Frutas frescas"
         viewModel.descripcion = "Frutas frescas listas para recoger."
@@ -174,6 +175,7 @@ private final class RepositorioPublicacionesContador: RepositorioPublicaciones {
     private(set) var intentos = 0
 
     func listarCategorias() async throws -> [CategoriaAlimento] { throw ErrorAplicacion.respuestaInvalida }
+    func listarUnidadesMedida() async throws -> [UnidadMedida] { throw ErrorAplicacion.respuestaInvalida }
     func buscar(filtro: FiltroPublicacion) async throws -> [PublicacionAlimento] { throw ErrorAplicacion.respuestaInvalida }
     func buscarCercanas(coordenada: Coordenada, radioKm: Double) async throws -> [PublicacionAlimento] { throw ErrorAplicacion.respuestaInvalida }
     func obtenerDetalle(id: UUID) async throws -> PublicacionAlimento { throw ErrorAplicacion.respuestaInvalida }

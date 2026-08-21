@@ -49,8 +49,11 @@ public struct ResponderSolicitudCasoUso {
     }
 
     public func rechazar(id: UUID, motivo: String?) async throws -> SolicitudDonacion {
-        if let motivo, !motivo.isEmpty, motivo.count > 250 {
-            throw ErrorAplicacion.validacion("El motivo no debe superar los 250 caracteres.")
+        guard let motivo = motivo?.trimmingCharacters(in: .whitespacesAndNewlines), !motivo.isEmpty else {
+            throw ErrorAplicacion.validacion("El motivo de rechazo es obligatorio.")
+        }
+        guard motivo.count <= 500 else {
+            throw ErrorAplicacion.validacion("El motivo no debe superar los 500 caracteres.")
         }
         return try await repositorio.rechazar(id: id, motivo: motivo)
     }

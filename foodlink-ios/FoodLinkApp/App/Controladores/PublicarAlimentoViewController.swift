@@ -35,9 +35,11 @@ final class PublicarAlimentoViewController: UIViewController {
 
       // MARK: - Datos temporales MVP
 
-      private let categorias: [CategoriaAlimento] = DatosMock.categorias
+      private var categorias: [CategoriaAlimento] = DatosMock.categorias
 
-      private let unidades = DatosMock.unidades
+      private var unidades: [UnidadMedida] = DatosMock.unidades.enumerated().map { indice, nombre in
+          UnidadMedida(id: UUID(), codigo: "MOCK_\(indice)", nombre: nombre, tipo: "CANTIDAD")
+      }
 
 
       // MARK: - Ciclo de vida
@@ -53,6 +55,7 @@ final class PublicarAlimentoViewController: UIViewController {
           configurarPickers()
           configurarBindings()
           seleccionarValoresIniciales()
+          Task { await viewModel.cargarCatalogos() }
       }
 
 
@@ -193,10 +196,12 @@ final class PublicarAlimentoViewController: UIViewController {
               primeraCategoria.id
 
           txtUnidad.text =
-              unidades.first
+              unidades.first?.nombre
 
           viewModel.unidad =
-              unidades.first ?? "unidades"
+              unidades.first?.nombre ?? "unidades"
+
+          viewModel.unidadMedidaId = unidades.first?.id
       }
 
 
@@ -204,11 +209,21 @@ final class PublicarAlimentoViewController: UIViewController {
 
       private func configurarBindings() {
 
+          viewModel.alCargarCatalogos = { [weak self] categorias, unidades in
+              guard let self, !categorias.isEmpty, !unidades.isEmpty else { return }
+              self.categorias = categorias
+              self.unidades = unidades
+              self.categoriaPicker.reloadAllComponents()
+              self.unidadPicker.reloadAllComponents()
+              self.seleccionarValoresIniciales()
+          }
+
           viewModel.alPublicar = { publicacion in
               AnalyticsFoodLink.registrarPublicacionCreada(
                   categoria: publicacion.categoria.codigo,
                   unidad: publicacion.unidad
               )
+              AppDependencies.registrarPublicacionFirebase(publicacion)
           }
 
           viewModel.alCambiarEstado = {
@@ -306,7 +321,9 @@ final class PublicarAlimentoViewController: UIViewController {
                   ) ?? "Ventanilla"
 
           viewModel.direccion =
-              "\(direccion), \(distrito)"
+              direccion
+
+          viewModel.distrito = distrito
 
 
           // Ubicación fija MVP:
@@ -320,10 +337,9 @@ final class PublicarAlimentoViewController: UIViewController {
                   try viewModel.agregarImagen(datosPlaceholder)
               }
 
-              viewModel.coordenada = try Coordenada(
-                  latitud: -11.8770,
-                  longitud: -77.1280
-              )
+              viewModel.coordenada = AppConfig.dataMode == .remote
+                  ? AppConfig.coordenadaDemoRemota
+                  : try Coordenada(latitud: -11.8770, longitud: -77.1280)
           } catch {
               mostrarAlertaFoodLink(
                   mensaje: "No se pudo establecer la ubicación de recojo."
@@ -435,7 +451,7 @@ final class PublicarAlimentoViewController: UIViewController {
               return categorias[row].nombre
           }
 
-          return unidades[row]
+          return unidades[row].nombre
       }
 
 
@@ -462,10 +478,12 @@ final class PublicarAlimentoViewController: UIViewController {
                   unidades[row]
 
               txtUnidad.text =
-                  unidad
+                  unidad.nombre
 
               viewModel.unidad =
-                  unidad
+                  unidad.nombre
+
+              viewModel.unidadMedidaId = unidad.id
           }
       }
 }

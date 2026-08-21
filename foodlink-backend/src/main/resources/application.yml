@@ -64,6 +64,8 @@ app:
   reservas:
     ttl-hours: ${RESERVATION_TTL_HOURS:24}
     expiration-job-ms: ${RESERVATION_EXPIRATION_JOB_MS:300000}
+  publicaciones:
+    auto-aprobar: ${APP_PUBLICACIONES_AUTO_APROBAR:false}
   admin:
     username: ${ADMIN_USERNAME:admin}
     email: ${ADMIN_EMAIL:admin@foodlink.pe}

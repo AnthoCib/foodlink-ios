@@ -7,6 +7,7 @@ public protocol RepositorioAutenticacion {
 
 public protocol RepositorioPublicaciones {
     func listarCategorias() async throws -> [CategoriaAlimento]
+    func listarUnidadesMedida() async throws -> [UnidadMedida]
     func buscar(filtro: FiltroPublicacion) async throws -> [PublicacionAlimento]
     func buscarCercanas(coordenada: Coordenada, radioKm: Double) async throws -> [PublicacionAlimento]
     func obtenerDetalle(id: UUID) async throws -> PublicacionAlimento
