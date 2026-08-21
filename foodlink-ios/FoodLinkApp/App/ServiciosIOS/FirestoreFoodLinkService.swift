@@ -176,6 +176,7 @@ private struct PublicacionFirebaseDTO: Codable {
     let unidad: String
     let fechaVencimiento: Date
     let fechaRecojo: Date?
+    let donanteId: UUID
     let donanteTipo: String
     let distrito: String
     let estado: EstadoPublicacion
@@ -190,6 +191,7 @@ private struct PublicacionFirebaseDTO: Codable {
         unidad = publicacion.unidad
         fechaVencimiento = publicacion.fechaVencimiento
         fechaRecojo = publicacion.fechaRecojo
+        donanteId = publicacion.donanteId
         donanteTipo = publicacion.donanteTipo
         distrito = publicacion.distrito
         estado = publicacion.estado
@@ -206,6 +208,7 @@ private struct PublicacionFirebaseDTO: Codable {
             unidad: unidad,
             fechaVencimiento: fechaVencimiento,
             fechaRecojo: fechaRecojo,
+            donanteId: donanteId,
             donanteNombre: "Donante demo",
             donanteTipo: donanteTipo,
             distrito: distrito,
@@ -220,6 +223,7 @@ private struct SolicitudFirebaseDTO: Codable {
     let id: UUID
     let publicacionId: UUID
     let publicacionTitulo: String
+    let solicitanteId: UUID
     let cantidadSolicitada: Double
     let unidad: String
     let beneficiariosEstimados: Int
@@ -231,6 +235,7 @@ private struct SolicitudFirebaseDTO: Codable {
         id = solicitud.id
         publicacionId = solicitud.publicacionId
         publicacionTitulo = solicitud.publicacionTitulo
+        solicitanteId = solicitud.solicitanteId
         cantidadSolicitada = solicitud.cantidadSolicitada
         unidad = solicitud.unidad
         beneficiariosEstimados = solicitud.beneficiariosEstimados
@@ -244,6 +249,7 @@ private struct SolicitudFirebaseDTO: Codable {
             id: id,
             publicacionId: publicacionId,
             publicacionTitulo: publicacionTitulo,
+            solicitanteId: solicitanteId,
             solicitanteNombre: "Receptor demo",
             cantidadSolicitada: cantidadSolicitada,
             unidad: unidad,

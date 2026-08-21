@@ -7,6 +7,12 @@ public enum CredencialesDemo {
     public static let donanteCorreo = DatosMock.usuarioDonante.correo
     public static let donanteUsuario = "donante123"
     public static let donanteContrasena = "Donante123"
+    public static let receptorAlternoCorreo = DatosMock.usuarioReceptorAlterno.correo
+    public static let receptorAlternoUsuario = "receptor456"
+    public static let receptorAlternoContrasena = "Receptor456"
+    public static let donanteAlternoCorreo = DatosMock.usuarioDonanteAlterno.correo
+    public static let donanteAlternoUsuario = "donante456"
+    public static let donanteAlternoContrasena = "Donante456"
 }
 
 public final class RepositorioAutenticacionMock: RepositorioAutenticacion {
@@ -34,6 +40,14 @@ public final class RepositorioAutenticacionMock: RepositorioAutenticacion {
             .contains(identificadorNormalizado),
                   contrasena == CredencialesDemo.donanteContrasena {
             usuario = DatosMock.usuarioDonante
+        } else if [CredencialesDemo.receptorAlternoCorreo, CredencialesDemo.receptorAlternoUsuario]
+            .contains(identificadorNormalizado),
+                  contrasena == CredencialesDemo.receptorAlternoContrasena {
+            usuario = DatosMock.usuarioReceptorAlterno
+        } else if [CredencialesDemo.donanteAlternoCorreo, CredencialesDemo.donanteAlternoUsuario]
+            .contains(identificadorNormalizado),
+                  contrasena == CredencialesDemo.donanteAlternoContrasena {
+            usuario = DatosMock.usuarioDonanteAlterno
         } else {
             throw ErrorAplicacion.validacion("Usuario/correo o contraseña incorrectos.")
         }

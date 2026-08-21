@@ -80,12 +80,14 @@ public extension ContenedorDependencias {
 
         let repoPublicaciones =
             RepositorioPublicacionesMock(
-                estado: estadoMock
+                estado: estadoMock,
+                almacenSesion: almacenSesion
             )
 
         let repoSolicitudes =
             RepositorioSolicitudesMock(
-                estado: estadoMock
+                estado: estadoMock,
+                almacenSesion: almacenSesion
             )
 
         let repoNotificaciones =
@@ -306,6 +308,11 @@ public extension ContenedorDependencias {
         MisSolicitudesViewModel(
             casoUso:
                 ListarMisSolicitudesCasoUso(
+                    repositorio:
+                        solicitudes
+                ),
+            cancelarCasoUso:
+                CancelarSolicitudCasoUso(
                     repositorio:
                         solicitudes
                 )
