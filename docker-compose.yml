@@ -19,7 +19,7 @@ services:
 
   backend:
     build:
-      context: ./backend
+      context: ./foodlink-backend
     container_name: foodlink-backend
     restart: unless-stopped
     environment:

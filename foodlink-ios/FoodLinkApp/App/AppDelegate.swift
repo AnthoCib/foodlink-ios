@@ -39,11 +39,6 @@ private enum FirebaseSmokeTest {
         let flagDetectado = argumentos.contains(argumentoEjecucion)
         let yaEjecutado = UserDefaults.standard.bool(forKey: claveEjecucionCompleta)
 
-        print("ARGUMENTOS APP:", argumentos)
-        print("FIREBASE SMOKE FLAG DETECTADO:", flagDetectado)
-        print("FIREBASE SMOKE YA EJECUTADO:", yaEjecutado)
-        print("FIREBASE APP CONFIGURADA:", FirebaseApp.app() != nil)
-
         guard flagDetectado,
               !yaEjecutado,
               !estaEnEjecucion else {

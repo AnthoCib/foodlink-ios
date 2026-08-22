@@ -17,11 +17,11 @@ final class MisSolicitudesViewController: UIViewController {
         aplicarFondoFoodLink()
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.rowHeight = 76
+        tableView.rowHeight = 92
         tableView.separatorStyle = .none
         tableView.backgroundColor = .clear
-        segmentedControl.selectedSegmentTintColor = EstiloFoodLink.verdeSuave
-        segmentedControl.setTitle("Pendientes", forSegmentAt: 0)
+        EstiloFoodLink.aplicarSegmentos(segmentedControl)
+        segmentedControl.setTitle("Activas", forSegmentAt: 0)
         segmentedControl.setTitle("Aceptadas", forSegmentAt: 1)
         segmentedControl.setTitle("Canceladas", forSegmentAt: 2)
         segmentedControl.selectedSegmentIndex = 0
@@ -104,11 +104,19 @@ extension MisSolicitudesViewController: UITableViewDataSource, UITableViewDelega
         let item = items[indexPath.row]
         var content = cell.defaultContentConfiguration()
         content.text = item.publicacionTitulo
-        content.secondaryText = "\(item.cantidadSolicitada.formatted()) \(item.unidad) - \(textoEstado(item.estado))"
+        content.secondaryText = "\(item.cantidadSolicitada.formatted()) \(item.unidad) · \(item.fechaCreacion.formatted(date: .abbreviated, time: .omitted))"
+        content.secondaryTextProperties.numberOfLines = 2
         content.image = UIImage(systemName: "doc.text.fill")
         content.imageProperties.tintColor = EstiloFoodLink.verde
+        content.directionalLayoutMargins = NSDirectionalEdgeInsets(
+            top: 12, leading: 18, bottom: 12, trailing: 12
+        )
         cell.contentConfiguration = content
-        cell.accessoryType = .disclosureIndicator
+        cell.backgroundColor = .clear
+        let badge = UILabel(frame: CGRect(x: 0, y: 0, width: 76, height: 28))
+        badge.text = textoEstado(item.estado)
+        EstiloFoodLink.configurarBadge(badge, estado: item.estado)
+        cell.accessoryView = badge
         EstiloFoodLink.aplicarCard(cell.contentView)
         return cell
     }

@@ -30,12 +30,15 @@ final class ExplorarViewController: UIViewController {
         tableView.dataSource = self
         tableView.delegate = self
         tableView.register(CeldaPublicacion.self, forCellReuseIdentifier: CellID.alimento)
-        tableView.rowHeight = 132
+        tableView.rowHeight = 122
         tableView.separatorStyle = .none
         tableView.backgroundColor = .clear
         tableView.contentInset = UIEdgeInsets(top: 4, left: 0, bottom: 16, right: 0)
 
         searchBar.delegate = self
+        searchBar.searchBarStyle = .minimal
+        searchBar.placeholder = "Buscar alimentos"
+        searchBar.tintColor = EstiloFoodLink.verde
 
         indicadorCarga.hidesWhenStopped = true
 
@@ -88,15 +91,6 @@ final class ExplorarViewController: UIViewController {
                 items = publicaciones
                 actualizarEstadoVacio()
 
-#if DEBUG
-                print("EXPLORAR RECIBIÓ \(publicaciones.count) PUBLICACIONES")
-
-                publicaciones.forEach {
-                    print("• \($0.titulo) - \($0.id)")
-                }
-#endif
-
-
                 tableView.reloadData()
 
             case .error(let mensaje):
@@ -132,10 +126,6 @@ final class ExplorarViewController: UIViewController {
         else {
             return
         }
-
-        print("➡️ Abriendo detalle")
-        print("Título: \(publicacion.titulo)")
-        print("ID: \(publicacion.id)")
 
         if let destino =
             segue.destination
@@ -215,10 +205,6 @@ extension ExplorarViewController:
         let publicacion =
             items[indexPath.row]
 
-        print("👆 Producto seleccionado:")
-        print(publicacion.titulo)
-        print(publicacion.id)
-
         performSegue(
             withIdentifier:
                 SegueID.mostrarDetalleAlimento,
@@ -229,6 +215,7 @@ extension ExplorarViewController:
 }
 
 private final class CeldaPublicacion: UITableViewCell {
+    private let tarjeta = UIView()
     private let foto = UIImageView()
     private let titulo = UILabel()
     private let detalle = UILabel()
@@ -247,15 +234,19 @@ private final class CeldaPublicacion: UITableViewCell {
     private func configurarVista() {
         backgroundColor = .clear
         selectionStyle = .none
-        EstiloFoodLink.aplicarCard(contentView)
-        contentView.directionalLayoutMargins = NSDirectionalEdgeInsets(
-            top: 10, leading: 10, bottom: 10, trailing: 12
+        EstiloFoodLink.aplicarCard(tarjeta)
+        tarjeta.translatesAutoresizingMaskIntoConstraints = false
+        tarjeta.directionalLayoutMargins = NSDirectionalEdgeInsets(
+            top: 12, leading: 12, bottom: 12, trailing: 14
         )
+        contentView.addSubview(tarjeta)
 
         foto.contentMode = .scaleAspectFill
         foto.clipsToBounds = true
         foto.layer.cornerRadius = 12
+        foto.backgroundColor = EstiloFoodLink.verdeSuave
         titulo.font = .preferredFont(forTextStyle: .headline)
+        titulo.textColor = .label
         titulo.numberOfLines = 2
         detalle.font = .preferredFont(forTextStyle: .subheadline)
         detalle.textColor = .secondaryLabel
@@ -266,6 +257,7 @@ private final class CeldaPublicacion: UITableViewCell {
         chip.layer.cornerRadius = 8
         chip.clipsToBounds = true
         chip.textAlignment = .center
+        chip.setContentCompressionResistancePriority(.required, for: .horizontal)
 
         let textos = UIStackView(arrangedSubviews: [titulo, detalle, chip])
         textos.axis = .vertical
@@ -273,17 +265,21 @@ private final class CeldaPublicacion: UITableViewCell {
         textos.spacing = 5
         [foto, textos].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
-            contentView.addSubview($0)
+            tarjeta.addSubview($0)
         }
 
         NSLayoutConstraint.activate([
-            foto.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
-            foto.topAnchor.constraint(equalTo: contentView.layoutMarginsGuide.topAnchor),
-            foto.bottomAnchor.constraint(equalTo: contentView.layoutMarginsGuide.bottomAnchor),
-            foto.widthAnchor.constraint(equalToConstant: 112),
+            tarjeta.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            tarjeta.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+            tarjeta.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 7),
+            tarjeta.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -7),
+            foto.leadingAnchor.constraint(equalTo: tarjeta.layoutMarginsGuide.leadingAnchor),
+            foto.topAnchor.constraint(equalTo: tarjeta.layoutMarginsGuide.topAnchor),
+            foto.bottomAnchor.constraint(equalTo: tarjeta.layoutMarginsGuide.bottomAnchor),
+            foto.widthAnchor.constraint(equalToConstant: 88),
             textos.leadingAnchor.constraint(equalTo: foto.trailingAnchor, constant: 12),
-            textos.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
-            textos.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+            textos.trailingAnchor.constraint(equalTo: tarjeta.layoutMarginsGuide.trailingAnchor),
+            textos.centerYAnchor.constraint(equalTo: tarjeta.centerYAnchor),
             chip.heightAnchor.constraint(equalToConstant: 24),
             chip.widthAnchor.constraint(greaterThanOrEqualToConstant: 76)
         ])

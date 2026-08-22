@@ -25,22 +25,45 @@ final class InicioDonanteViewController: UIViewController {
         stackPrincipal.spacing = 14
         lblSaludo.textAlignment = .left
         lblSaludo.font = .preferredFont(forTextStyle: .largeTitle)
-        (stackPrincipal.arrangedSubviews.dropFirst().first as? UILabel)?.textColor = .secondaryLabel
+        if let subtitulo = stackPrincipal.arrangedSubviews.dropFirst().first as? UILabel {
+            subtitulo.text = "¿Qué vas a compartir hoy?"
+            subtitulo.textColor = .secondaryLabel
+        }
         configurarCardImpacto(stackImpacto)
 
         let botones = stackPrincipal.arrangedSubviews.compactMap { $0 as? UIButton }
         if let publicar = botones.first {
-            EstiloFoodLink.aplicarBotonDashboard(publicar)
+            EstiloFoodLink.aplicarAccesoHome(publicar, simbolo: "plus.circle")
         }
         if let solicitudes = botones.dropFirst().first {
-            EstiloFoodLink.aplicarBotonSecundario(solicitudes)
+            EstiloFoodLink.aplicarAccesoHome(solicitudes, simbolo: "person.2")
+        }
+        if botones.count >= 2 {
+            agruparAccesos(botones[0], botones[1], en: stackPrincipal)
         }
 
         let tituloAccesos = stackPrincipal.arrangedSubviews
             .compactMap { $0 as? UILabel }
             .first { $0 !== lblSaludo && $0.text == "¿Qué quieres hacer?" }
-        tituloAccesos?.text = "Accesos rápidos"
+        tituloAccesos?.text = "¿Qué quieres hacer?"
         tituloAccesos?.font = .preferredFont(forTextStyle: .headline)
+    }
+
+    private func agruparAccesos(_ primero: UIButton, _ segundo: UIButton, en stack: UIStackView) {
+        guard let indice = stack.arrangedSubviews.firstIndex(of: primero) else { return }
+        [primero, segundo].forEach {
+            $0.constraints
+                .filter { $0.firstAttribute == .height && $0.relation == .equal }
+                .forEach { $0.isActive = false }
+            stack.removeArrangedSubview($0)
+            $0.removeFromSuperview()
+        }
+        let accesos = UIStackView(arrangedSubviews: [primero, segundo])
+        accesos.axis = .horizontal
+        accesos.distribution = .fillEqually
+        accesos.spacing = 12
+        accesos.heightAnchor.constraint(equalToConstant: 112).isActive = true
+        stack.insertArrangedSubview(accesos, at: indice)
     }
 
     private func configurarCardImpacto(_ stack: UIStackView) {
@@ -52,7 +75,10 @@ final class InicioDonanteViewController: UIViewController {
         stack.backgroundColor = EstiloFoodLink.verde
         stack.layer.cornerRadius = 18
         stack.layer.cornerCurve = .continuous
-        stack.clipsToBounds = true
+        stack.layer.shadowColor = EstiloFoodLink.verdeOscuro.cgColor
+        stack.layer.shadowOpacity = 0.16
+        stack.layer.shadowRadius = 12
+        stack.layer.shadowOffset = CGSize(width: 0, height: 6)
         stack.isLayoutMarginsRelativeArrangement = true
         stack.directionalLayoutMargins = NSDirectionalEdgeInsets(
             top: 16, leading: 16, bottom: 16, trailing: 16
@@ -66,6 +92,10 @@ final class InicioDonanteViewController: UIViewController {
         titulo.font = .preferredFont(forTextStyle: .headline)
         titulo.textColor = .white
 
+        let encabezado = UIStackView(arrangedSubviews: [titulo, EstiloFoodLink.crearIconoHero("heart.fill")])
+        encabezado.axis = .horizontal
+        encabezado.alignment = .center
+
         let metricas = UIStackView(arrangedSubviews: [
             crearMetrica(titulo: "Publicaciones", valor: lblPublicaciones),
             crearMetrica(titulo: "Solicitudes pendientes", valor: lblSolicitudesPendientes)
@@ -77,7 +107,7 @@ final class InicioDonanteViewController: UIViewController {
         stack.axis = .vertical
         stack.alignment = .fill
         stack.spacing = 12
-        stack.addArrangedSubview(titulo)
+        stack.addArrangedSubview(encabezado)
         stack.addArrangedSubview(metricas)
     }
 

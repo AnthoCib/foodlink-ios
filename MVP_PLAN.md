@@ -538,6 +538,37 @@ secretos reales ni realizan llamadas al backend.
 
 ## Guion oficial de exposición
 
+### Ejecución REMOTE
+
+Backend:
+
+```text
+SPRING_PROFILES_ACTIVE=local
+DB_URL
+DB_USERNAME
+DB_PASSWORD
+JWT_SECRET
+APP_PUBLICACIONES_AUTO_APROBAR=true
+```
+
+iOS, argumento del Scheme en DEBUG:
+
+```text
+-FOODLINK_REMOTE
+```
+
+Flujo demo:
+
+1. DONANTE: login → publicar.
+2. RECEPTOR: login → explorar → solicitar.
+3. DONANTE: solicitudes recibidas → aceptar/rechazar.
+4. RECEPTOR: mis solicitudes → comprobar estado.
+
+Firebase complementario:
+
+- Firestore: `demo_publicaciones`, `demo_solicitudes`.
+- Realtime Database: `demo_actividad`.
+
 El `EstadoFoodLinkMock` conserva publicaciones y solicitudes entre logout y
 login durante la misma ejecución. No se debe cerrar completamente la app
 entre roles: al relanzarla, el estado mock se reinicializa desde `DatosMock`.

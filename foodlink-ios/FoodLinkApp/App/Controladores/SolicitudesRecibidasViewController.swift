@@ -17,15 +17,25 @@ final class SolicitudesRecibidasViewController: UIViewController {
         aplicarFondoFoodLink()
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.rowHeight = 82
+        tableView.rowHeight = 104
         tableView.separatorStyle = .none
         tableView.backgroundColor = .clear
-        segmentedControl.selectedSegmentTintColor = EstiloFoodLink.verdeSuave
+        EstiloFoodLink.aplicarSegmentos(segmentedControl)
         segmentedControl.setTitle("Pendientes", forSegmentAt: 0)
         segmentedControl.setTitle("Respondidas", forSegmentAt: 1)
         segmentedControl.selectedSegmentIndex = 0
         indicadorCarga.hidesWhenStopped = true
+        configurarIndicacionSwipe()
         configurarBindings()
+    }
+
+    private func configurarIndicacionSwipe() {
+        let etiqueta = UILabel(frame: CGRect(x: 0, y: 0, width: tableView.bounds.width, height: 34))
+        etiqueta.text = "Desliza una solicitud para responder"
+        etiqueta.font = .preferredFont(forTextStyle: .caption1)
+        etiqueta.textColor = .secondaryLabel
+        etiqueta.textAlignment = .center
+        tableView.tableHeaderView = etiqueta
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -141,11 +151,19 @@ extension SolicitudesRecibidasViewController: UITableViewDataSource, UITableView
         let item = items[indexPath.row]
         var content = cell.defaultContentConfiguration()
         content.text = item.solicitanteNombre
-        content.secondaryText = "\(item.publicacionTitulo) - \(item.cantidadSolicitada.formatted()) \(item.unidad) - \(textoEstado(item.estado))"
+        content.secondaryText = "\(item.publicacionTitulo) · \(item.cantidadSolicitada.formatted()) \(item.unidad)"
+        content.secondaryTextProperties.numberOfLines = 2
         content.image = UIImage(systemName: "person.crop.circle.fill")
         content.imageProperties.tintColor = EstiloFoodLink.verde
+        content.directionalLayoutMargins = NSDirectionalEdgeInsets(
+            top: 12, leading: 18, bottom: 12, trailing: 12
+        )
         cell.contentConfiguration = content
-        cell.accessoryType = .disclosureIndicator
+        cell.backgroundColor = .clear
+        let badge = UILabel(frame: CGRect(x: 0, y: 0, width: 76, height: 28))
+        badge.text = textoEstado(item.estado)
+        EstiloFoodLink.configurarBadge(badge, estado: item.estado)
+        cell.accessoryView = badge
         EstiloFoodLink.aplicarCard(cell.contentView)
         return cell
     }

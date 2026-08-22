@@ -30,7 +30,10 @@ final class InicioReceptorViewController: UIViewController {
         stackPrincipal.spacing = 14
         lblSaludo.textAlignment = .left
         lblSaludo.font = .preferredFont(forTextStyle: .largeTitle)
-        (stackPrincipal.arrangedSubviews.dropFirst().first as? UILabel)?.textColor = .secondaryLabel
+        if let subtitulo = stackPrincipal.arrangedSubviews.dropFirst().first as? UILabel {
+            subtitulo.text = "¿Qué alimentos necesitas hoy?"
+            subtitulo.textColor = .secondaryLabel
+        }
 
         if let stackImpacto = lblAlimentosDisponibles.superview as? UIStackView,
            let card = stackImpacto.superview {
@@ -39,17 +42,37 @@ final class InicioReceptorViewController: UIViewController {
 
         let botones = stackPrincipal.arrangedSubviews.compactMap { $0 as? UIButton }
         if let explorar = botones.first {
-            EstiloFoodLink.aplicarBotonDashboard(explorar)
+            EstiloFoodLink.aplicarAccesoHome(explorar, simbolo: "magnifyingglass")
         }
         if let solicitudes = botones.dropFirst().first {
-            EstiloFoodLink.aplicarBotonSecundario(solicitudes)
+            EstiloFoodLink.aplicarAccesoHome(solicitudes, simbolo: "list.clipboard")
+        }
+        if botones.count >= 2 {
+            agruparAccesos(botones[0], botones[1], en: stackPrincipal)
         }
 
         let tituloAccesos = stackPrincipal.arrangedSubviews
             .compactMap { $0 as? UILabel }
             .first { $0 !== lblSaludo && $0.text == "¿Qué quieres hacer?" }
-        tituloAccesos?.text = "Accesos rápidos"
+        tituloAccesos?.text = "¿Qué quieres hacer?"
         tituloAccesos?.font = .preferredFont(forTextStyle: .headline)
+    }
+
+    private func agruparAccesos(_ primero: UIButton, _ segundo: UIButton, en stack: UIStackView) {
+        guard let indice = stack.arrangedSubviews.firstIndex(of: primero) else { return }
+        [primero, segundo].forEach {
+            $0.constraints
+                .filter { $0.firstAttribute == .height && $0.relation == .equal }
+                .forEach { $0.isActive = false }
+            stack.removeArrangedSubview($0)
+            $0.removeFromSuperview()
+        }
+        let accesos = UIStackView(arrangedSubviews: [primero, segundo])
+        accesos.axis = .horizontal
+        accesos.distribution = .fillEqually
+        accesos.spacing = 12
+        accesos.heightAnchor.constraint(equalToConstant: 112).isActive = true
+        stack.insertArrangedSubview(accesos, at: indice)
     }
 
     private func configurarCardImpacto(
@@ -70,18 +93,25 @@ final class InicioReceptorViewController: UIViewController {
         card.backgroundColor = EstiloFoodLink.verde
         card.layer.cornerRadius = 18
         card.layer.cornerCurve = .continuous
-        card.clipsToBounds = true
+        card.layer.shadowColor = EstiloFoodLink.verdeOscuro.cgColor
+        card.layer.shadowOpacity = 0.16
+        card.layer.shadowRadius = 12
+        card.layer.shadowOffset = CGSize(width: 0, height: 6)
         card.constraints
             .filter { $0.firstAttribute == .height && $0.relation == .equal }
             .forEach { $0.constant = 150 }
 
         let titulo = UILabel()
-        titulo.text = "Tu impacto"
+        titulo.text = "Alimentos cerca de ti"
         titulo.font = .preferredFont(forTextStyle: .headline)
         titulo.textColor = .white
 
+        let encabezado = UIStackView(arrangedSubviews: [titulo, EstiloFoodLink.crearIconoHero("leaf.fill")])
+        encabezado.axis = .horizontal
+        encabezado.alignment = .center
+
         let metricas = UIStackView(arrangedSubviews: [
-            crearMetrica(titulo: "Alimentos disponibles", valor: lblAlimentosDisponibles),
+            crearMetrica(titulo: "Disponibles ahora", valor: lblAlimentosDisponibles),
             crearMetrica(titulo: "Solicitudes activas", valor: lblSolicitudesActivas)
         ])
         metricas.axis = .horizontal
@@ -91,7 +121,7 @@ final class InicioReceptorViewController: UIViewController {
         stack.axis = .vertical
         stack.alignment = .fill
         stack.spacing = 12
-        stack.addArrangedSubview(titulo)
+        stack.addArrangedSubview(encabezado)
         stack.addArrangedSubview(metricas)
     }
 

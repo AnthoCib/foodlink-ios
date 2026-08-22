@@ -15,9 +15,6 @@ public final class ExplorarViewModel {
         estado = .cargando
         do {
             publicaciones = try await casoUso.ejecutar(filtro: filtro)
-#if DEBUG
-            print("EXPLORAR VIEWMODEL RECIBIÓ \(publicaciones.count) PUBLICACIONES")
-#endif
             // El catálogo alimenta filtros, pero no debe descartar publicaciones válidas.
             categorias = (try? await casoUso.listarCategorias()) ?? []
             estado = .exito(publicaciones)
@@ -40,9 +37,6 @@ public final class ExplorarViewModel {
         estado = .cargando
         do {
             publicaciones = try await casoUso.ejecutar(filtro: filtro)
-#if DEBUG
-            print("EXPLORAR VIEWMODEL RECIBIÓ \(publicaciones.count) PUBLICACIONES")
-#endif
             estado = .exito(publicaciones)
         } catch {
             estado = .error(error.localizedDescription)

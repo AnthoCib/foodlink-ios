@@ -85,13 +85,7 @@ public final class RepositorioPublicacionesRemoto: RepositorioPublicaciones {
             como: RespuestaAPI<Pagina<PublicacionResponseDTO>>.self
         )
         let dtos = respuesta.datos?.contenido ?? []
-#if DEBUG
-        print("REMOTE DTO PUBLICACIONES: \(dtos.count)")
-#endif
         let publicaciones = dtos.map(mapearPublicacion)
-#if DEBUG
-        print("REMOTE PUBLICACIONES MAPEADAS: \(publicaciones.count)")
-#endif
         return publicaciones
     }
 

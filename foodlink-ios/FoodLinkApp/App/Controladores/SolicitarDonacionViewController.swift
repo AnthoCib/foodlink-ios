@@ -48,6 +48,19 @@ final class SolicitarDonacionViewController: UIViewController {
           publicacion: PublicacionAlimento
       ) {
 
+          aplicarFondoFoodLink()
+
+          if let stack = lblAlimento.superview as? UIStackView {
+              stack.spacing = 12
+              configurarResumen(publicacion, en: stack)
+          }
+
+          lblAlimento.font = .preferredFont(forTextStyle: .title2)
+          lblAlimento.textColor = .label
+          lblAlimento.numberOfLines = 0
+          lblDisponible.font = .preferredFont(forTextStyle: .headline)
+          lblDisponible.textColor = EstiloFoodLink.verdeOscuro
+
           lblAlimento.text =
               publicacion.titulo
 
@@ -72,6 +85,37 @@ final class SolicitarDonacionViewController: UIViewController {
               true
 
           indicadorCarga.stopAnimating()
+
+          [txtCantidad, txtBeneficiarios].forEach(EstiloFoodLink.aplicarCampo)
+          EstiloFoodLink.aplicarCampo(txtNotas)
+          txtNotas.textContainerInset = UIEdgeInsets(top: 12, left: 10, bottom: 12, right: 10)
+          dateRecojo.tintColor = EstiloFoodLink.verde
+          EstiloFoodLink.aplicarBotonPrimario(btnEnviar)
+      }
+
+      private func configurarResumen(_ publicacion: PublicacionAlimento, en stack: UIStackView) {
+          guard let indice = stack.arrangedSubviews.firstIndex(of: lblAlimento) else { return }
+          [lblAlimento, lblDisponible].forEach {
+              stack.removeArrangedSubview($0)
+              $0.removeFromSuperview()
+          }
+          let icono = UIImageView(image: UIImage(systemName: "takeoutbag.and.cup.and.straw.fill"))
+          icono.tintColor = EstiloFoodLink.verde
+          icono.contentMode = .scaleAspectFit
+          icono.widthAnchor.constraint(equalToConstant: 42).isActive = true
+          let textos = UIStackView(arrangedSubviews: [lblAlimento, lblDisponible])
+          textos.axis = .vertical
+          textos.spacing = 5
+          let resumen = UIStackView(arrangedSubviews: [icono, textos])
+          resumen.axis = .horizontal
+          resumen.alignment = .center
+          resumen.spacing = 14
+          resumen.isLayoutMarginsRelativeArrangement = true
+          resumen.directionalLayoutMargins = NSDirectionalEdgeInsets(
+              top: 16, leading: 16, bottom: 16, trailing: 16
+          )
+          EstiloFoodLink.aplicarCard(resumen)
+          stack.insertArrangedSubview(resumen, at: indice)
       }
 
       // MARK: - Acción
