@@ -37,11 +37,6 @@ final class DetalleAlimentoViewController: UIViewController {
                return
            }
 
-           print("================================")
-           print("📄 ABRIENDO DETALLE")
-           print("ID:", publicacionID)
-           print("================================")
-
            let nuevoViewModel =
                AppDependencies.container
                    .crearDetalleAlimentoViewModel(
@@ -72,11 +67,45 @@ final class DetalleAlimentoViewController: UIViewController {
            imagenPrincipal.heightAnchor.constraint(equalToConstant: 210).isActive = true
 
            lblTitulo.font = .preferredFont(forTextStyle: .title1)
+           lblTitulo.textColor = .label
            lblTitulo.numberOfLines = 0
            lblDonante.textColor = EstiloFoodLink.verde
+           lblDonante.font = .preferredFont(forTextStyle: .headline)
+           lblCantidad.font = .preferredFont(forTextStyle: .title3)
+           lblCantidad.textColor = EstiloFoodLink.verdeOscuro
+           lblVencimiento.textColor = .secondaryLabel
+           lblDistrito.textColor = .secondaryLabel
+           lblDescripcion.font = .preferredFont(forTextStyle: .body)
+           lblDescripcion.numberOfLines = 0
+           stack.spacing = 12
+           configurarBloquesInformacion(en: stack)
            stack.arrangedSubviews
                .compactMap { $0 as? UIButton }
                .forEach(EstiloFoodLink.aplicarBotonPrimario)
+       }
+
+       private func configurarBloquesInformacion(en stack: UIStackView) {
+           guard let indice = stack.arrangedSubviews.firstIndex(of: lblCantidad) else { return }
+           [lblCantidad, lblVencimiento, lblDistrito].forEach {
+               stack.removeArrangedSubview($0)
+               $0.removeFromSuperview()
+           }
+           let resumen = UIStackView(arrangedSubviews: [lblCantidad, lblVencimiento, lblDistrito])
+           resumen.axis = .vertical
+           resumen.spacing = 9
+           resumen.isLayoutMarginsRelativeArrangement = true
+           resumen.directionalLayoutMargins = NSDirectionalEdgeInsets(
+               top: 16, leading: 16, bottom: 16, trailing: 16
+           )
+           EstiloFoodLink.aplicarCard(resumen)
+           stack.insertArrangedSubview(resumen, at: indice)
+
+           let tituloDescripcion = UILabel()
+           tituloDescripcion.text = "Descripción"
+           tituloDescripcion.font = .preferredFont(forTextStyle: .headline)
+           if let indiceDescripcion = stack.arrangedSubviews.firstIndex(of: lblDescripcion) {
+               stack.insertArrangedSubview(tituloDescripcion, at: indiceDescripcion)
+           }
        }
 
        // MARK: - Bindings
@@ -137,7 +166,7 @@ final class DetalleAlimentoViewController: UIViewController {
                "Imagen de \(item.titulo)"
 
            lblDonante.text =
-               item.donanteNombre
+               "Donado por \(item.donanteNombre)"
 
            lblCantidad.text =
                "Disponible: " +
@@ -155,7 +184,7 @@ final class DetalleAlimentoViewController: UIViewController {
                [
                    item.categoria.nombre,
                    item.distrito,
-                   item.direccionReferencia ?? ""
+                   ""
                ]
                .filter { !$0.isEmpty }
                .joined(separator: " · ")
@@ -163,8 +192,6 @@ final class DetalleAlimentoViewController: UIViewController {
            lblDescripcion.text =
                item.descripcion
 
-           print("✅ DETALLE CARGADO")
-           print("Producto:", item.titulo)
        }
 
        // MARK: - Solicitar donación

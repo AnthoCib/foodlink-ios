@@ -19,6 +19,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.transaction.annotation.Transactional;
 import com.foodlink.app.publicacion.repository.specification.PublicacionSpecification;
 
@@ -36,6 +39,10 @@ public class PublicacionService {
     private final UsuarioRepository usuarioRepository;
     private final CategoriaRepository categoriaRepository;
     private final UnidadMedidaRepository unidadRepository;
+    private final Environment environment;
+
+    @Value("${app.publicaciones.auto-aprobar:false}")
+    private boolean autoAprobar;
 
     @Transactional
     public PublicacionResponse crear(PublicacionRequest request) {
@@ -57,7 +64,8 @@ public class PublicacionService {
         entity.setCantidadTotal(request.cantidad());
         entity.setCantidadDisponible(request.cantidad());
         entity.setFechaVencimiento(request.fechaVencimiento());
-        entity.setEstado(EstadoPublicacion.PENDIENTE_REVISION);
+        boolean autoAprobarDemo = autoAprobar && environment.acceptsProfiles(Profiles.of("local", "demo"));
+        entity.setEstado(autoAprobarDemo ? EstadoPublicacion.DISPONIBLE : EstadoPublicacion.PENDIENTE_REVISION);
         entity.setImagenUrl(request.imagenUrl());
         entity.setDireccionRecojo(request.direccionRecojo().trim());
         entity.setDistrito(request.distrito().trim());

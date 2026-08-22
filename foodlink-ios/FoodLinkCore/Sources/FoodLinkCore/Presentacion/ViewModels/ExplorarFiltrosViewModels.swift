@@ -14,10 +14,9 @@ public final class ExplorarViewModel {
     public func cargar() async {
         estado = .cargando
         do {
-            async let categoriasCarga = casoUso.listarCategorias()
-            async let publicacionesCarga = casoUso.ejecutar(filtro: filtro)
-            categorias = try await categoriasCarga
-            publicaciones = try await publicacionesCarga
+            publicaciones = try await casoUso.ejecutar(filtro: filtro)
+            // El catálogo alimenta filtros, pero no debe descartar publicaciones válidas.
+            categorias = (try? await casoUso.listarCategorias()) ?? []
             estado = .exito(publicaciones)
         } catch {
             estado = .error(error.localizedDescription)

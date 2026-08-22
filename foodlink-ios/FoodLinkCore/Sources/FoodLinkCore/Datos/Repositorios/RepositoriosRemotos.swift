@@ -9,30 +9,36 @@ public final class RepositorioAutenticacionRemoto: RepositorioAutenticacion {
     public init(cliente: any ClienteHTTP) { self.cliente = cliente }
 
     public func iniciarSesion(identificador: String, contrasena: String) async throws -> SesionUsuario {
-        let cuerpo = try CodificadorJSON.codificar(
-            InicioSesionRequestDTO(identificador: identificador, contrasena: contrasena)
-        )
-        let respuesta: RespuestaAPI<SesionUsuario> = try await cliente.ejecutar(
+        let respuesta: RespuestaAPI<LoginResponseDTO> = try await cliente.ejecutar(
             SolicitudHTTP(
                 ruta: RutasAPI.iniciarSesion,
                 metodo: .post,
-                cuerpo: cuerpo,
+                cuerpo: try CodificadorJSON.codificar(
+                    InicioSesionRequestDTO(identificador: identificador, contrasena: contrasena)
+                ),
                 requiereAutenticacion: false
             ),
-            como: RespuestaAPI<SesionUsuario>.self
+            como: RespuestaAPI<LoginResponseDTO>.self
         )
-        guard let sesion = respuesta.datos else {
-            throw ErrorAplicacion.servidor(codigo: 200, mensaje: respuesta.mensaje)
+        guard let dto = respuesta.datos else { throw ErrorAplicacion.respuestaInvalida }
+        let rolesMoviles = dto.usuario.roles.filter { $0 == .receptor || $0 == .donante }
+        guard let rol = rolesMoviles.sorted(by: { $0.rawValue < $1.rawValue }).first else {
+            throw ErrorAplicacion.prohibido
         }
-        return sesion
+        return SesionUsuario(
+            accessToken: dto.accessToken,
+            refreshToken: dto.refreshToken,
+            usuario: UsuarioResumen(
+                id: dto.usuario.id,
+                nombre: dto.usuario.nombres,
+                correo: dto.usuario.correo,
+                rol: rol
+            )
+        )
     }
 
-    public func cerrarSesion() async throws {
-        let _: RespuestaAPI<Bool> = try await cliente.ejecutar(
-            SolicitudHTTP(ruta: RutasAPI.cerrarSesion, metodo: .post),
-            como: RespuestaAPI<Bool>.self
-        )
-    }
+    // El MVP remoto termina la sesión localmente; no depende del refresh token ni de la red.
+    public func cerrarSesion() async throws {}
 }
 
 public final class RepositorioPublicacionesRemoto: RepositorioPublicaciones {
@@ -40,26 +46,47 @@ public final class RepositorioPublicacionesRemoto: RepositorioPublicaciones {
     public init(cliente: any ClienteHTTP) { self.cliente = cliente }
 
     public func listarCategorias() async throws -> [CategoriaAlimento] {
-        let respuesta: RespuestaAPI<[CategoriaAlimento]> = try await cliente.ejecutar(
-            SolicitudHTTP(ruta: RutasAPI.categorias, metodo: .get),
-            como: RespuestaAPI<[CategoriaAlimento]>.self
+        let respuesta: RespuestaAPI<Pagina<CategoriaResponseDTO>> = try await cliente.ejecutar(
+            SolicitudHTTP(
+                ruta: RutasAPI.categorias,
+                metodo: .get,
+                parametros: [URLQueryItem(name: "size", value: "100")],
+                requiereAutenticacion: false
+            ),
+            como: RespuestaAPI<Pagina<CategoriaResponseDTO>>.self
         )
-        return respuesta.datos ?? []
+        return (respuesta.datos?.contenido ?? []).filter(\.activo).map {
+            CategoriaAlimento(id: $0.id, codigo: $0.codigo, nombre: $0.nombre, icono: nil)
+        }
+    }
+
+    public func listarUnidadesMedida() async throws -> [UnidadMedida] {
+        let respuesta: RespuestaAPI<Pagina<UnidadMedidaResponseDTO>> = try await cliente.ejecutar(
+            SolicitudHTTP(
+                ruta: RutasAPI.unidadesMedida,
+                metodo: .get,
+                parametros: [URLQueryItem(name: "size", value: "100")],
+                requiereAutenticacion: false
+            ),
+            como: RespuestaAPI<Pagina<UnidadMedidaResponseDTO>>.self
+        )
+        return (respuesta.datos?.contenido ?? []).filter(\.activo).map {
+            UnidadMedida(id: $0.id, codigo: $0.codigo, nombre: $0.nombre, tipo: $0.tipo)
+        }
     }
 
     public func buscar(filtro: FiltroPublicacion) async throws -> [PublicacionAlimento] {
-        var parametros = [URLQueryItem(name: "distanciaKm", value: String(filtro.distanciaMaximaKm))]
+        var parametros = [URLQueryItem(name: "page", value: "0"), URLQueryItem(name: "size", value: "100")]
         if !filtro.texto.isEmpty { parametros.append(URLQueryItem(name: "texto", value: filtro.texto)) }
         if let categoriaId = filtro.categoriaId { parametros.append(URLQueryItem(name: "categoriaId", value: categoriaId.uuidString)) }
-        if let disponibilidad = filtro.disponibilidad { parametros.append(URLQueryItem(name: "disponibilidad", value: disponibilidad)) }
-        if let tipoDonante = filtro.tipoDonante { parametros.append(URLQueryItem(name: "tipoDonante", value: tipoDonante)) }
         if let distrito = filtro.distrito { parametros.append(URLQueryItem(name: "distrito", value: distrito)) }
-
-        let respuesta: RespuestaAPI<[PublicacionAlimento]> = try await cliente.ejecutar(
-            SolicitudHTTP(ruta: RutasAPI.publicaciones, metodo: .get, parametros: parametros),
-            como: RespuestaAPI<[PublicacionAlimento]>.self
+        let respuesta: RespuestaAPI<Pagina<PublicacionResponseDTO>> = try await cliente.ejecutar(
+            SolicitudHTTP(ruta: RutasAPI.publicaciones, metodo: .get, parametros: parametros, requiereAutenticacion: false),
+            como: RespuestaAPI<Pagina<PublicacionResponseDTO>>.self
         )
-        return respuesta.datos ?? []
+        let dtos = respuesta.datos?.contenido ?? []
+        let publicaciones = dtos.map(mapearPublicacion)
+        return publicaciones
     }
 
     public func buscarCercanas(coordenada: Coordenada, radioKm: Double) async throws -> [PublicacionAlimento] {
@@ -68,63 +95,112 @@ public final class RepositorioPublicacionesRemoto: RepositorioPublicaciones {
             URLQueryItem(name: "longitud", value: String(coordenada.longitud)),
             URLQueryItem(name: "radioMetros", value: String(radioKm * 1000))
         ]
-        let respuesta: RespuestaAPI<[PublicacionAlimento]> = try await cliente.ejecutar(
-            SolicitudHTTP(ruta: RutasAPI.publicacionesCercanas, metodo: .get, parametros: parametros),
-            como: RespuestaAPI<[PublicacionAlimento]>.self
+        let respuesta: RespuestaAPI<[PublicacionCercanaResponseDTO]> = try await cliente.ejecutar(
+            SolicitudHTTP(ruta: RutasAPI.publicacionesCercanas, metodo: .get, parametros: parametros, requiereAutenticacion: false),
+            como: RespuestaAPI<[PublicacionCercanaResponseDTO]>.self
         )
-        return respuesta.datos ?? []
+        return try (respuesta.datos ?? []).map { dto in
+            PublicacionAlimento(
+                id: dto.id,
+                titulo: dto.titulo,
+                descripcion: "Publicación disponible",
+                categoria: CategoriaAlimento(id: UUID(), codigo: dto.categoria, nombre: dto.categoria),
+                cantidadTotal: dto.cantidadDisponible,
+                cantidadDisponible: dto.cantidadDisponible,
+                unidad: dto.unidadMedida,
+                fechaVencimiento: dto.fechaVencimiento,
+                donanteId: UUID(),
+                donanteNombre: "Donante FoodLink",
+                donanteTipo: "DONANTE",
+                distrito: dto.distrito,
+                coordenada: try Coordenada(latitud: dto.latitud, longitud: dto.longitud),
+                distanciaKilometros: dto.distanciaMetros / 1000,
+                imagenesURL: dto.imagenUrl.map { [$0] } ?? [],
+                estado: .disponible
+            )
+        }
     }
 
     public func obtenerDetalle(id: UUID) async throws -> PublicacionAlimento {
-        let respuesta: RespuestaAPI<PublicacionAlimento> = try await cliente.ejecutar(
-            SolicitudHTTP(ruta: RutasAPI.detallePublicacion(id.uuidString), metodo: .get),
-            como: RespuestaAPI<PublicacionAlimento>.self
+        let respuesta: RespuestaAPI<PublicacionResponseDTO> = try await cliente.ejecutar(
+            SolicitudHTTP(ruta: RutasAPI.detallePublicacion(id.uuidString), metodo: .get, requiereAutenticacion: false),
+            como: RespuestaAPI<PublicacionResponseDTO>.self
         )
-        guard let publicacion = respuesta.datos else {
-            throw ErrorAplicacion.noEncontrado("No se encontró la publicación.")
-        }
-        return publicacion
+        guard let dto = respuesta.datos else { throw ErrorAplicacion.noEncontrado("No se encontró la publicación.") }
+        return mapearPublicacion(dto)
     }
 
-    public func publicar(_ nuevaPublicacion: NuevaPublicacion) async throws -> PublicacionAlimento {
-        let dto = CrearPublicacionRequestDTO(
-            titulo: nuevaPublicacion.titulo,
-            descripcion: nuevaPublicacion.descripcion,
-            categoriaId: nuevaPublicacion.categoriaId,
-            cantidad: nuevaPublicacion.cantidad,
-            unidad: nuevaPublicacion.unidad,
-            fechaVencimiento: nuevaPublicacion.fechaVencimiento,
-            fechaRecojo: nuevaPublicacion.fechaRecojo,
-            direccion: nuevaPublicacion.direccion,
-            latitud: nuevaPublicacion.coordenada.latitud,
-            longitud: nuevaPublicacion.coordenada.longitud
-        )
-        let respuesta: RespuestaAPI<PublicacionAlimento> = try await cliente.ejecutar(
-            SolicitudHTTP(ruta: RutasAPI.publicaciones, metodo: .post, cuerpo: try CodificadorJSON.codificar(dto)),
-            como: RespuestaAPI<PublicacionAlimento>.self
-        )
-        guard let publicacion = respuesta.datos else {
-            throw ErrorAplicacion.servidor(codigo: 200, mensaje: respuesta.mensaje)
+    public func publicar(_ nueva: NuevaPublicacion) async throws -> PublicacionAlimento {
+        guard let unidadMedidaId = nueva.unidadMedidaId else {
+            throw ErrorAplicacion.validacion("Selecciona una unidad de medida válida.")
         }
-        return publicacion
+        guard !nueva.titulo.isEmpty, !nueva.descripcion.isEmpty,
+              nueva.cantidad > 0, nueva.fechaVencimiento > Date(),
+              !nueva.direccion.isEmpty, !nueva.distrito.isEmpty else {
+            throw ErrorAplicacion.validacion("Completa todos los campos obligatorios de la publicación.")
+        }
+        let dto = CrearPublicacionRequestDTO(
+            categoriaId: nueva.categoriaId,
+            unidadMedidaId: unidadMedidaId,
+            titulo: nueva.titulo,
+            descripcion: nueva.descripcion,
+            cantidad: nueva.cantidad,
+            fechaVencimiento: nueva.fechaVencimiento,
+            imagenUrl: nil,
+            direccionRecojo: nueva.direccion,
+            distrito: nueva.distrito,
+            latitud: nueva.coordenada.latitud,
+            longitud: nueva.coordenada.longitud
+        )
+        let respuesta: RespuestaAPI<PublicacionResponseDTO> = try await cliente.ejecutar(
+            SolicitudHTTP(ruta: RutasAPI.publicaciones, metodo: .post, cuerpo: try CodificadorJSON.codificar(dto)),
+            como: RespuestaAPI<PublicacionResponseDTO>.self
+        )
+        guard let creada = respuesta.datos else { throw ErrorAplicacion.respuestaInvalida }
+        return mapearPublicacion(creada)
     }
 
     public func obtenerInicioReceptor() async throws -> InicioReceptor {
-        let respuesta: RespuestaAPI<InicioReceptor> = try await cliente.ejecutar(
-            SolicitudHTTP(ruta: RutasAPI.inicioReceptor, metodo: .get),
-            como: RespuestaAPI<InicioReceptor>.self
+        async let publicaciones = buscar(filtro: FiltroPublicacion())
+        async let categorias = listarCategorias()
+        return try await InicioReceptor(
+            impacto: ResumenImpacto(donaciones: 0, kilogramos: 0, personasBeneficiadas: 0),
+            publicacionesCercanas: publicaciones,
+            categorias: categorias
         )
-        guard let datos = respuesta.datos else { throw ErrorAplicacion.respuestaInvalida }
-        return datos
     }
 
     public func obtenerInicioDonante() async throws -> InicioDonante {
-        let respuesta: RespuestaAPI<InicioDonante> = try await cliente.ejecutar(
-            SolicitudHTTP(ruta: RutasAPI.inicioDonante, metodo: .get),
-            como: RespuestaAPI<InicioDonante>.self
+        InicioDonante(
+            impacto: ResumenImpacto(donaciones: 0, kilogramos: 0, personasBeneficiadas: 0),
+            donacionesRecientes: [],
+            solicitudesPendientes: 0
         )
-        guard let datos = respuesta.datos else { throw ErrorAplicacion.respuestaInvalida }
-        return datos
+    }
+
+    private func mapearPublicacion(_ dto: PublicacionResponseDTO) -> PublicacionAlimento {
+        PublicacionAlimento(
+            id: dto.id,
+            titulo: dto.titulo,
+            descripcion: dto.descripcion,
+            categoria: CategoriaAlimento(id: dto.categoriaId, codigo: dto.categoria, nombre: dto.categoria),
+            cantidadTotal: dto.cantidadTotal,
+            cantidadDisponible: dto.cantidadDisponible,
+            unidad: dto.unidadMedida,
+            fechaVencimiento: dto.fechaVencimiento,
+            fechaRecojo: nil,
+            donanteId: dto.donanteId,
+            donanteNombre: dto.donanteNombre,
+            donanteTipo: "DONANTE",
+            distrito: dto.distrito ?? "Sin distrito especificado",
+            direccionReferencia: dto.direccionRecojo,
+            coordenada: try? Coordenada(latitud: dto.latitud, longitud: dto.longitud),
+            distanciaKilometros: nil,
+            imagenesURL: dto.imagenUrl.map { [$0] } ?? [],
+            estado: dto.estado,
+            calificacion: nil,
+            cantidadResenas: nil
+        )
     }
 }
 
@@ -132,129 +208,113 @@ public final class RepositorioSolicitudesRemoto: RepositorioSolicitudes {
     private let cliente: any ClienteHTTP
     public init(cliente: any ClienteHTTP) { self.cliente = cliente }
 
-    public func crear(_ nuevaSolicitud: NuevaSolicitud) async throws -> SolicitudDonacion {
+    public func crear(_ nueva: NuevaSolicitud) async throws -> SolicitudDonacion {
         let dto = CrearSolicitudRequestDTO(
-            cantidad: nuevaSolicitud.cantidad,
-            beneficiariosEstimados: nuevaSolicitud.beneficiariosEstimados,
-            fechaRecojoPropuesta: nuevaSolicitud.fechaRecojoPropuesta,
-            mensaje: nuevaSolicitud.mensaje
+            cantidadSolicitada: nueva.cantidad,
+            beneficiariosEstimados: nueva.beneficiariosEstimados,
+            fechaRecojoPropuesta: nueva.fechaRecojoPropuesta,
+            mensaje: nueva.mensaje
         )
-        let respuesta: RespuestaAPI<SolicitudDonacion> = try await cliente.ejecutar(
-            SolicitudHTTP(
-                ruta: RutasAPI.solicitarPublicacion(nuevaSolicitud.publicacionId.uuidString),
-                metodo: .post,
-                cuerpo: try CodificadorJSON.codificar(dto)
-            ),
-            como: RespuestaAPI<SolicitudDonacion>.self
+        let respuesta: RespuestaAPI<SolicitudResponseDTO> = try await cliente.ejecutar(
+            SolicitudHTTP(ruta: RutasAPI.solicitarPublicacion(nueva.publicacionId.uuidString), metodo: .post, cuerpo: try CodificadorJSON.codificar(dto)),
+            como: RespuestaAPI<SolicitudResponseDTO>.self
         )
         guard let solicitud = respuesta.datos else { throw ErrorAplicacion.respuestaInvalida }
-        return solicitud
+        return mapear(solicitud)
     }
 
     public func listarMias(segmento: SegmentoSolicitudes) async throws -> [SolicitudDonacion] {
-        let respuesta: RespuestaAPI<[SolicitudDonacion]> = try await cliente.ejecutar(
-            SolicitudHTTP(
-                ruta: RutasAPI.misSolicitudes,
-                metodo: .get,
-                parametros: [URLQueryItem(name: "segmento", value: segmento.rawValue)]
-            ),
-            como: RespuestaAPI<[SolicitudDonacion]>.self
-        )
-        return respuesta.datos ?? []
+        let todas = try await obtenerPagina(ruta: RutasAPI.misSolicitudes)
+        return todas.filter { solicitud in
+            switch segmento {
+            case .activas: solicitud.estado == .pendiente
+            case .completadas: solicitud.estado == .aceptada
+            case .canceladas: [.rechazada, .cancelada, .expirada].contains(solicitud.estado)
+            }
+        }
     }
 
     public func listarRecibidas(pendientes: Bool) async throws -> [SolicitudDonacion] {
-        let respuesta: RespuestaAPI<[SolicitudDonacion]> = try await cliente.ejecutar(
-            SolicitudHTTP(
-                ruta: RutasAPI.solicitudesRecibidas,
-                metodo: .get,
-                parametros: [URLQueryItem(name: "pendientes", value: String(pendientes))]
-            ),
-            como: RespuestaAPI<[SolicitudDonacion]>.self
-        )
-        return respuesta.datos ?? []
+        let todas = try await obtenerPagina(ruta: RutasAPI.solicitudesRecibidas)
+        return todas.filter { pendientes ? $0.estado == .pendiente : $0.estado != .pendiente }
     }
 
     public func aceptar(id: UUID) async throws -> SolicitudDonacion {
-        let respuesta: RespuestaAPI<SolicitudDonacion> = try await cliente.ejecutar(
-            SolicitudHTTP(ruta: RutasAPI.aceptarSolicitud(id.uuidString), metodo: .post),
-            como: RespuestaAPI<SolicitudDonacion>.self
+        let _: RespuestaAPI<ReservaResponseDTO> = try await cliente.ejecutar(
+            SolicitudHTTP(ruta: RutasAPI.aceptarSolicitud(id.uuidString), metodo: .patch),
+            como: RespuestaAPI<ReservaResponseDTO>.self
         )
-        guard let solicitud = respuesta.datos else { throw ErrorAplicacion.respuestaInvalida }
-        return solicitud
-    }
-
-    public func cancelar(id: UUID) async throws -> SolicitudDonacion {
-        throw ErrorAplicacion.conflicto(
-            "La cancelación no está disponible en este modo."
-        )
+        guard let actualizada = try await obtenerPagina(ruta: RutasAPI.solicitudesRecibidas).first(where: { $0.id == id }) else {
+            throw ErrorAplicacion.respuestaInvalida
+        }
+        return actualizada
     }
 
     public func rechazar(id: UUID, motivo: String?) async throws -> SolicitudDonacion {
-        let respuesta: RespuestaAPI<SolicitudDonacion> = try await cliente.ejecutar(
+        guard let motivo, !motivo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw ErrorAplicacion.validacion("El motivo de rechazo es obligatorio.")
+        }
+        let respuesta: RespuestaAPI<SolicitudResponseDTO> = try await cliente.ejecutar(
             SolicitudHTTP(
                 ruta: RutasAPI.rechazarSolicitud(id.uuidString),
-                metodo: .post,
+                metodo: .patch,
                 cuerpo: try CodificadorJSON.codificar(RechazarSolicitudRequestDTO(motivo: motivo))
             ),
-            como: RespuestaAPI<SolicitudDonacion>.self
+            como: RespuestaAPI<SolicitudResponseDTO>.self
         )
         guard let solicitud = respuesta.datos else { throw ErrorAplicacion.respuestaInvalida }
-        return solicitud
+        return mapear(solicitud)
+    }
+
+    public func cancelar(id: UUID) async throws -> SolicitudDonacion {
+        let _: RespuestaAPIVacia = try await cliente.ejecutar(
+            SolicitudHTTP(ruta: RutasAPI.cancelarSolicitud(id.uuidString), metodo: .patch),
+            como: RespuestaAPIVacia.self
+        )
+        guard let actualizada = try await obtenerPagina(ruta: RutasAPI.misSolicitudes).first(where: { $0.id == id }) else {
+            throw ErrorAplicacion.respuestaInvalida
+        }
+        return actualizada
+    }
+
+    private func obtenerPagina(ruta: String) async throws -> [SolicitudDonacion] {
+        let respuesta: RespuestaAPI<Pagina<SolicitudResponseDTO>> = try await cliente.ejecutar(
+            SolicitudHTTP(ruta: ruta, metodo: .get, parametros: [URLQueryItem(name: "size", value: "100")]),
+            como: RespuestaAPI<Pagina<SolicitudResponseDTO>>.self
+        )
+        return (respuesta.datos?.contenido ?? []).map(mapear)
+    }
+
+    private func mapear(_ dto: SolicitudResponseDTO) -> SolicitudDonacion {
+        SolicitudDonacion(
+            id: dto.id,
+            publicacionId: dto.publicacionId,
+            publicacionTitulo: dto.publicacionTitulo,
+            solicitanteId: dto.receptorId,
+            solicitanteNombre: dto.receptorNombre,
+            cantidadSolicitada: dto.cantidadSolicitada,
+            unidad: "unidad",
+            beneficiariosEstimados: dto.beneficiariosEstimados,
+            mensaje: dto.mensaje,
+            motivoRechazo: dto.motivoRespuesta,
+            fechaRecojoPropuesta: dto.fechaRecojoPropuesta,
+            estado: dto.estado,
+            fechaCreacion: dto.fechaCreacion
+        )
     }
 }
 
+private struct RespuestaAPIVacia: Decodable {}
+
+// Fuera del alcance remoto del MVP. Se conservan adaptadores para no alterar la composición existente.
 public final class RepositorioNotificacionesRemoto: RepositorioNotificaciones {
-    private let cliente: any ClienteHTTP
-    public init(cliente: any ClienteHTTP) { self.cliente = cliente }
-
-    public func listar(filtro: FiltroNotificacion) async throws -> [Notificacion] {
-        let respuesta: RespuestaAPI<[Notificacion]> = try await cliente.ejecutar(
-            SolicitudHTTP(
-                ruta: RutasAPI.notificaciones,
-                metodo: .get,
-                parametros: [URLQueryItem(name: "filtro", value: filtro.rawValue)]
-            ),
-            como: RespuestaAPI<[Notificacion]>.self
-        )
-        return respuesta.datos ?? []
-    }
-
-    public func marcarLeida(id: UUID) async throws {
-        let _: RespuestaAPI<Bool> = try await cliente.ejecutar(
-            SolicitudHTTP(ruta: RutasAPI.leerNotificacion(id.uuidString), metodo: .patch),
-            como: RespuestaAPI<Bool>.self
-        )
-    }
+    public init(cliente: any ClienteHTTP) {}
+    public func listar(filtro: FiltroNotificacion) async throws -> [Notificacion] { [] }
+    public func marcarLeida(id: UUID) async throws {}
 }
 
 public final class RepositorioPerfilRemoto: RepositorioPerfil {
-    private let cliente: any ClienteHTTP
-    public init(cliente: any ClienteHTTP) { self.cliente = cliente }
-
-    public func obtenerPerfil() async throws -> PerfilUsuario {
-        let respuesta: RespuestaAPI<PerfilUsuario> = try await cliente.ejecutar(
-            SolicitudHTTP(ruta: RutasAPI.perfil, metodo: .get),
-            como: RespuestaAPI<PerfilUsuario>.self
-        )
-        guard let perfil = respuesta.datos else { throw ErrorAplicacion.respuestaInvalida }
-        return perfil
-    }
-
-    public func actualizarPerfil(_ perfil: PerfilUsuario) async throws -> PerfilUsuario {
-        let dto = ActualizarPerfilRequestDTO(
-            nombreCompleto: perfil.nombreCompleto,
-            correo: perfil.correo,
-            telefono: perfil.telefono,
-            direccion: perfil.direccion,
-            distrito: perfil.distrito,
-            organizacion: perfil.organizacion
-        )
-        let respuesta: RespuestaAPI<PerfilUsuario> = try await cliente.ejecutar(
-            SolicitudHTTP(ruta: RutasAPI.perfil, metodo: .put, cuerpo: try CodificadorJSON.codificar(dto)),
-            como: RespuestaAPI<PerfilUsuario>.self
-        )
-        guard let actualizado = respuesta.datos else { throw ErrorAplicacion.respuestaInvalida }
-        return actualizado
-    }
+    public init(cliente: any ClienteHTTP) {}
+    public func obtenerPerfil() async throws -> PerfilUsuario { throw ErrorAplicacion.respuestaInvalida }
+    public func actualizarPerfil(_ perfil: PerfilUsuario) async throws -> PerfilUsuario { perfil }
 }

@@ -65,7 +65,17 @@ public final class ClienteURLSession: ClienteHTTP {
 
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
-        decoder.dateDecodingStrategy = .iso8601
+        decoder.dateDecodingStrategy = .custom { decoder in
+            let container = try decoder.singleValueContainer()
+            let value = try container.decode(String.self)
+            let fractional = ISO8601DateFormatter()
+            fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            if let date = fractional.date(from: value) { return date }
+            let standard = ISO8601DateFormatter()
+            standard.formatOptions = [.withInternetDateTime]
+            if let date = standard.date(from: value) { return date }
+            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Fecha ISO-8601 inválida")
+        }
         self.decodificador = decoder
     }
 
@@ -103,6 +113,7 @@ public final class ClienteURLSession: ClienteHTTP {
             guard let respuestaHTTP = respuesta as? HTTPURLResponse else {
                 throw ErrorAplicacion.respuestaInvalida
             }
+            registrarHTTPDebug(peticion, estado: respuestaHTTP.statusCode)
 
             guard (200...299).contains(respuestaHTTP.statusCode) else {
                 throw mapearError(codigo: respuestaHTTP.statusCode, datos: datos)
@@ -121,8 +132,11 @@ public final class ClienteURLSession: ClienteHTTP {
     }
 
     private func mapearError(codigo: Int, datos: Data) -> ErrorAplicacion {
-        let apiError = try? decodificador.decode(ErrorAPI.self, from: datos)
-        let mensaje = apiError?.erroresValidacion.first
+        let apiError = try? decodificador.decode(RespuestaAPIError.self, from: datos)
+        let detalleValidacion = apiError?.errores
+            .map { "\($0.campo): \($0.mensaje)" }
+            .joined(separator: "\n")
+        let mensaje = (detalleValidacion?.isEmpty == false ? detalleValidacion : nil)
             ?? apiError?.mensaje
             ?? "El servidor respondió con el código \(codigo)."
 
@@ -134,4 +148,16 @@ public final class ClienteURLSession: ClienteHTTP {
         default: return .servidor(codigo: codigo, mensaje: mensaje)
         }
     }
+
+    private func registrarHTTPDebug(_ request: URLRequest, estado: Int) {
+#if DEBUG
+        let endpoint = request.url?.path(percentEncoded: false) ?? "?"
+        print("[FoodLink HTTP] \(request.httpMethod ?? "?") \(endpoint) -> \(estado)")
+#endif
+    }
+}
+
+private struct RespuestaAPIError: Decodable {
+    let mensaje: String
+    let errores: [CampoErrorAPI]
 }

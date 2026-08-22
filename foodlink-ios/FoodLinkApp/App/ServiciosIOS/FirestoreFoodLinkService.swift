@@ -105,10 +105,9 @@ final class FirestoreFoodLinkService: FirestoreFoodLinkServiceProtocol {
         motivo: String?
     ) async throws {
         #if canImport(FirebaseCore) && canImport(FirebaseFirestore)
-        var datos: [String: Any] = ["estado": estado.rawValue]
-        if let motivo {
-            datos["motivoRechazo"] = motivo
-        }
+        let datos: [String: Any] = ["estado": estado.rawValue]
+        // El motivo es privado y nunca se replica en Firebase.
+        _ = motivo
 
         try await ejecutar { firestore, completion in
             firestore.collection(Coleccion.solicitudes)

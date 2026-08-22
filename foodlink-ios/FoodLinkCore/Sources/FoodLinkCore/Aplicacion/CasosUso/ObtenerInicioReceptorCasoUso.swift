@@ -76,6 +76,10 @@ public struct BuscarPublicacionesCasoUso {
         try await repositorio
             .listarCategorias()
     }
+
+    public func listarUnidadesMedida() async throws -> [UnidadMedida] {
+        try await repositorio.listarUnidadesMedida()
+    }
 }
 
 
@@ -132,5 +136,4 @@ public struct BuscarPublicacionesCercanasCasoUso {
             )
     }
 }
-
 

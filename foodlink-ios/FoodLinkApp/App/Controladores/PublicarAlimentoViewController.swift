@@ -16,6 +16,9 @@ final class PublicarAlimentoViewController: UIViewController {
     @IBOutlet weak var indicadorCarga: UIActivityIndicatorView!
 
     private let botonImagen = UIButton(type: .system)
+    private let scrollFormulario = UIScrollView()
+    private let contenedorCTA = UIView()
+    private var constraintInferiorCTA: NSLayoutConstraint?
 
     // MARK: - ViewModel
 
@@ -35,9 +38,11 @@ final class PublicarAlimentoViewController: UIViewController {
 
       // MARK: - Datos temporales MVP
 
-      private let categorias: [CategoriaAlimento] = DatosMock.categorias
+      private var categorias: [CategoriaAlimento] = DatosMock.categorias
 
-      private let unidades = DatosMock.unidades
+      private var unidades: [UnidadMedida] = DatosMock.unidades.enumerated().map { indice, nombre in
+          UnidadMedida(id: UUID(), codigo: "MOCK_\(indice)", nombre: nombre, tipo: "CANTIDAD")
+      }
 
 
       // MARK: - Ciclo de vida
@@ -50,9 +55,11 @@ final class PublicarAlimentoViewController: UIViewController {
           aplicarFondoFoodLink()
 
           configurarVista()
+          configurarTeclado()
           configurarPickers()
           configurarBindings()
           seleccionarValoresIniciales()
+          Task { await viewModel.cargarCatalogos() }
       }
 
 
@@ -79,6 +86,13 @@ final class PublicarAlimentoViewController: UIViewController {
           [txtCategoria, txtUnidad, txtTitulo, txtCantidad, txtDescripcion,
            txtDireccion, txtDistrito].forEach(EstiloFoodLink.aplicarCampo)
           EstiloFoodLink.aplicarBotonPrimario(btnPublicar)
+          dateVencimiento.tintColor = EstiloFoodLink.verde
+          txtDescripcion.textContainerInset = UIEdgeInsets(top: 12, left: 10, bottom: 12, right: 10)
+
+          if let stack = txtTitulo.superview as? UIStackView {
+              configurarSecciones(en: stack)
+              configurarLayoutScrollable(con: stack)
+          }
       }
 
       private func configurarSelectorImagen() {
@@ -97,13 +111,178 @@ final class PublicarAlimentoViewController: UIViewController {
           botonImagen.imageView?.contentMode = .scaleAspectFill
           botonImagen.clipsToBounds = true
           botonImagen.addTarget(self, action: #selector(seleccionarImagen), for: .touchUpInside)
-          stack.insertArrangedSubview(botonImagen, at: 4)
-          botonImagen.heightAnchor.constraint(equalToConstant: 72).isActive = true
-          stack.spacing = 8
+          stack.insertArrangedSubview(botonImagen, at: 0)
+          botonImagen.heightAnchor.constraint(equalToConstant: 128).isActive = true
 
           txtDescripcion.constraints
               .filter { $0.firstAttribute == .height && $0.relation == .equal }
               .forEach { $0.constant = 74 }
+      }
+
+      private func configurarSecciones(en stack: UIStackView) {
+          let etiquetaFecha = stack.arrangedSubviews
+              .compactMap { $0 as? UILabel }
+              .first { $0.text == "Fecha de vencimiento" }
+
+          let vistasFormulario: [UIView] = [
+              botonImagen, txtTitulo, txtCategoria, txtUnidad, txtCantidad,
+              dateVencimiento, txtDescripcion, txtDireccion, txtDistrito
+          ] + (etiquetaFecha.map { [$0] } ?? [])
+
+          vistasFormulario.forEach {
+              if stack.arrangedSubviews.contains($0) {
+                  stack.removeArrangedSubview($0)
+                  $0.removeFromSuperview()
+              }
+          }
+
+          let introduccion = UILabel()
+          introduccion.text = "Comparte alimentos con tu comunidad"
+          introduccion.font = .preferredFont(forTextStyle: .title3)
+          introduccion.textColor = EstiloFoodLink.verdeOscuro
+          introduccion.numberOfLines = 0
+
+          let imagenTitulo = crearTituloSeccion("Imagen principal", simbolo: "photo.fill")
+          let imagenBloque = UIStackView(arrangedSubviews: [imagenTitulo, botonImagen])
+          imagenBloque.axis = .vertical
+          imagenBloque.spacing = 10
+
+          let datos = crearCardSeccion(
+              titulo: "Datos del alimento",
+              simbolo: "leaf.fill",
+              vistas: [txtTitulo, txtCategoria, txtUnidad]
+          )
+          let disponibilidad = crearCardSeccion(
+              titulo: "Disponibilidad",
+              simbolo: "calendar",
+              vistas: [txtCantidad] + (etiquetaFecha.map { [$0] } ?? []) + [dateVencimiento]
+          )
+          let recojo = crearCardSeccion(
+              titulo: "Descripción y recojo",
+              simbolo: "mappin.and.ellipse",
+              vistas: [txtDescripcion, txtDireccion, txtDistrito]
+          )
+
+          stack.axis = .vertical
+          stack.spacing = 18
+          [introduccion, imagenBloque, datos, disponibilidad, recojo].forEach(stack.addArrangedSubview)
+      }
+
+      private func crearCardSeccion(
+          titulo: String,
+          simbolo: String,
+          vistas: [UIView]
+      ) -> UIStackView {
+          let seccion = UIStackView(arrangedSubviews: [crearTituloSeccion(titulo, simbolo: simbolo)] + vistas)
+          seccion.axis = .vertical
+          seccion.spacing = 11
+          seccion.isLayoutMarginsRelativeArrangement = true
+          seccion.directionalLayoutMargins = NSDirectionalEdgeInsets(
+              top: 16, leading: 16, bottom: 16, trailing: 16
+          )
+          EstiloFoodLink.aplicarCard(seccion)
+          return seccion
+      }
+
+      private func crearTituloSeccion(_ texto: String, simbolo: String) -> UILabel {
+          let etiqueta = UILabel()
+          let adjunto = NSTextAttachment()
+          adjunto.image = UIImage(systemName: simbolo)?.withTintColor(
+              EstiloFoodLink.verde,
+              renderingMode: .alwaysOriginal
+          )
+          let contenido = NSMutableAttributedString(attachment: adjunto)
+          contenido.append(NSAttributedString(string: "  \(texto)"))
+          etiqueta.attributedText = contenido
+          etiqueta.font = .preferredFont(forTextStyle: .headline)
+          etiqueta.textColor = .label
+          return etiqueta
+      }
+
+      private func configurarLayoutScrollable(con stack: UIStackView) {
+          stack.removeArrangedSubview(btnPublicar)
+          btnPublicar.removeFromSuperview()
+
+          view.constraints
+              .filter { constraint in
+                  (constraint.firstItem as? UIView) === stack ||
+                  (constraint.secondItem as? UIView) === stack
+              }
+              .forEach { $0.isActive = false }
+          stack.removeFromSuperview()
+
+          scrollFormulario.translatesAutoresizingMaskIntoConstraints = false
+          scrollFormulario.alwaysBounceVertical = true
+          scrollFormulario.keyboardDismissMode = .interactive
+          scrollFormulario.contentInsetAdjustmentBehavior = .always
+          stack.translatesAutoresizingMaskIntoConstraints = false
+
+          contenedorCTA.translatesAutoresizingMaskIntoConstraints = false
+          contenedorCTA.backgroundColor = EstiloFoodLink.fondo.withAlphaComponent(0.97)
+          btnPublicar.translatesAutoresizingMaskIntoConstraints = false
+          btnPublicar.constraints
+              .filter { $0.firstAttribute == .height && $0.relation == .equal }
+              .forEach { $0.constant = 54 }
+
+          view.insertSubview(scrollFormulario, belowSubview: indicadorCarga)
+          scrollFormulario.addSubview(stack)
+          view.insertSubview(contenedorCTA, belowSubview: indicadorCarga)
+          contenedorCTA.addSubview(btnPublicar)
+
+          let inferior = contenedorCTA.bottomAnchor.constraint(
+              equalTo: view.safeAreaLayoutGuide.bottomAnchor
+          )
+          constraintInferiorCTA = inferior
+          NSLayoutConstraint.activate([
+              scrollFormulario.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+              scrollFormulario.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+              scrollFormulario.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+              scrollFormulario.bottomAnchor.constraint(equalTo: contenedorCTA.topAnchor),
+
+              stack.topAnchor.constraint(equalTo: scrollFormulario.contentLayoutGuide.topAnchor, constant: 16),
+              stack.leadingAnchor.constraint(equalTo: scrollFormulario.frameLayoutGuide.leadingAnchor, constant: 20),
+              stack.trailingAnchor.constraint(equalTo: scrollFormulario.frameLayoutGuide.trailingAnchor, constant: -20),
+              stack.bottomAnchor.constraint(equalTo: scrollFormulario.contentLayoutGuide.bottomAnchor, constant: -24),
+
+              contenedorCTA.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+              contenedorCTA.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+              inferior,
+              btnPublicar.topAnchor.constraint(equalTo: contenedorCTA.topAnchor, constant: 12),
+              btnPublicar.leadingAnchor.constraint(equalTo: contenedorCTA.leadingAnchor, constant: 20),
+              btnPublicar.trailingAnchor.constraint(equalTo: contenedorCTA.trailingAnchor, constant: -20),
+              btnPublicar.bottomAnchor.constraint(equalTo: contenedorCTA.bottomAnchor, constant: -12)
+          ])
+      }
+
+      private func configurarTeclado() {
+          NotificationCenter.default.addObserver(
+              self,
+              selector: #selector(tecladoCambio(_:)),
+              name: UIResponder.keyboardWillChangeFrameNotification,
+              object: nil
+          )
+          NotificationCenter.default.addObserver(
+              self,
+              selector: #selector(tecladoCambio(_:)),
+              name: UIResponder.keyboardWillHideNotification,
+              object: nil
+          )
+      }
+
+      @objc private func tecladoCambio(_ notificacion: Notification) {
+          guard let marco = notificacion.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
+                let duracion = notificacion.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double else {
+              return
+          }
+          let marcoLocal = view.convert(marco, from: nil)
+          let superposicion = max(0, view.bounds.maxY - marcoLocal.minY)
+          let ajuste = max(0, superposicion - view.safeAreaInsets.bottom)
+          constraintInferiorCTA?.constant = -ajuste
+          UIView.animate(withDuration: duracion) { self.view.layoutIfNeeded() }
+      }
+
+      deinit {
+          NotificationCenter.default.removeObserver(self)
       }
 
       @objc
@@ -193,10 +372,12 @@ final class PublicarAlimentoViewController: UIViewController {
               primeraCategoria.id
 
           txtUnidad.text =
-              unidades.first
+              unidades.first?.nombre
 
           viewModel.unidad =
-              unidades.first ?? "unidades"
+              unidades.first?.nombre ?? "unidades"
+
+          viewModel.unidadMedidaId = unidades.first?.id
       }
 
 
@@ -204,11 +385,21 @@ final class PublicarAlimentoViewController: UIViewController {
 
       private func configurarBindings() {
 
+          viewModel.alCargarCatalogos = { [weak self] categorias, unidades in
+              guard let self, !categorias.isEmpty, !unidades.isEmpty else { return }
+              self.categorias = categorias
+              self.unidades = unidades
+              self.categoriaPicker.reloadAllComponents()
+              self.unidadPicker.reloadAllComponents()
+              self.seleccionarValoresIniciales()
+          }
+
           viewModel.alPublicar = { publicacion in
               AnalyticsFoodLink.registrarPublicacionCreada(
                   categoria: publicacion.categoria.codigo,
                   unidad: publicacion.unidad
               )
+              AppDependencies.registrarPublicacionFirebase(publicacion)
           }
 
           viewModel.alCambiarEstado = {
@@ -306,7 +497,9 @@ final class PublicarAlimentoViewController: UIViewController {
                   ) ?? "Ventanilla"
 
           viewModel.direccion =
-              "\(direccion), \(distrito)"
+              direccion
+
+          viewModel.distrito = distrito
 
 
           // Ubicación fija MVP:
@@ -320,10 +513,9 @@ final class PublicarAlimentoViewController: UIViewController {
                   try viewModel.agregarImagen(datosPlaceholder)
               }
 
-              viewModel.coordenada = try Coordenada(
-                  latitud: -11.8770,
-                  longitud: -77.1280
-              )
+              viewModel.coordenada = AppConfig.dataMode == .remote
+                  ? AppConfig.coordenadaDemoRemota
+                  : try Coordenada(latitud: -11.8770, longitud: -77.1280)
           } catch {
               mostrarAlertaFoodLink(
                   mensaje: "No se pudo establecer la ubicación de recojo."
@@ -435,7 +627,7 @@ final class PublicarAlimentoViewController: UIViewController {
               return categorias[row].nombre
           }
 
-          return unidades[row]
+          return unidades[row].nombre
       }
 
 
@@ -462,10 +654,12 @@ final class PublicarAlimentoViewController: UIViewController {
                   unidades[row]
 
               txtUnidad.text =
-                  unidad
+                  unidad.nombre
 
               viewModel.unidad =
-                  unidad
+                  unidad.nombre
+
+              viewModel.unidadMedidaId = unidad.id
           }
       }
 }

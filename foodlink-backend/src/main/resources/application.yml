@@ -33,7 +33,7 @@ spring:
       max-request-size: ${MAX_REQUEST_SIZE:6MB}
 
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${PORT:${SERVER_PORT:8080}}
   error:
     include-message: never
 
@@ -64,6 +64,8 @@ app:
   reservas:
     ttl-hours: ${RESERVATION_TTL_HOURS:24}
     expiration-job-ms: ${RESERVATION_EXPIRATION_JOB_MS:300000}
+  publicaciones:
+    auto-aprobar: ${APP_PUBLICACIONES_AUTO_APROBAR:false}
   admin:
     username: ${ADMIN_USERNAME:admin}
     email: ${ADMIN_EMAIL:admin@foodlink.pe}

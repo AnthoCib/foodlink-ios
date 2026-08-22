@@ -3,8 +3,14 @@ import FoodLinkCore
 
 enum EstiloFoodLink {
     static let verde = UIColor(red: 0.12, green: 0.55, blue: 0.31, alpha: 1)
+    static let verdeOscuro = UIColor(red: 0.07, green: 0.37, blue: 0.20, alpha: 1)
     static let verdeSuave = UIColor(red: 0.91, green: 0.97, blue: 0.93, alpha: 1)
-    static let fondo = UIColor.systemGroupedBackground
+    static let tarjeta = UIColor { $0.userInterfaceStyle == .dark ? .secondarySystemBackground : .white }
+    static let fondo = UIColor { rasgos in
+        rasgos.userInterfaceStyle == .dark
+            ? .systemGroupedBackground
+            : UIColor(red: 0.97, green: 0.98, blue: 0.97, alpha: 1)
+    }
 
     static func aplicarBotonPrimario(_ boton: UIButton) {
         var configuracion = boton.configuration ?? .filled()
@@ -19,11 +25,17 @@ enum EstiloFoodLink {
         )
         boton.configuration = configuracion
         boton.titleLabel?.font = .preferredFont(forTextStyle: .headline)
+        boton.layer.shadowColor = verdeOscuro.cgColor
+        boton.layer.shadowOpacity = 0.14
+        boton.layer.shadowRadius = 8
+        boton.layer.shadowOffset = CGSize(width: 0, height: 4)
     }
 
     static func aplicarBotonDashboard(_ boton: UIButton) {
         var configuracion = UIButton.Configuration.filled()
         configuracion.title = boton.configuration?.title ?? boton.title(for: .normal)
+        configuracion.image = iconoAcceso(titulo: configuracion.title)
+        configuracion.imagePadding = 10
         configuracion.baseBackgroundColor = verde
         configuracion.baseForegroundColor = .white
         configuracion.cornerStyle = .fixed
@@ -63,6 +75,54 @@ enum EstiloFoodLink {
         boton.configuration = configuracion
     }
 
+    static func aplicarAccesoRapido(_ boton: UIButton, simbolo: String) {
+        var configuracion = UIButton.Configuration.plain()
+        configuracion.title = boton.configuration?.title ?? boton.title(for: .normal)
+        configuracion.image = UIImage(systemName: simbolo)
+        configuracion.imagePlacement = .leading
+        configuracion.imagePadding = 14
+        configuracion.baseForegroundColor = verdeOscuro
+        configuracion.contentInsets = NSDirectionalEdgeInsets(
+            top: 17, leading: 18, bottom: 17, trailing: 18
+        )
+        configuracion.titleAlignment = .leading
+        configuracion.background.backgroundColor = tarjeta
+        configuracion.background.cornerRadius = 18
+        configuracion.background.strokeColor = UIColor.separator.withAlphaComponent(0.12)
+        configuracion.background.strokeWidth = 1
+        boton.configuration = configuracion
+        boton.contentHorizontalAlignment = .fill
+        boton.layer.shadowColor = UIColor.black.cgColor
+        boton.layer.shadowOpacity = 0.06
+        boton.layer.shadowRadius = 10
+        boton.layer.shadowOffset = CGSize(width: 0, height: 4)
+    }
+
+    static func aplicarAccesoHome(_ boton: UIButton, simbolo: String) {
+        var configuracion = UIButton.Configuration.plain()
+        configuracion.title = boton.configuration?.title ?? boton.title(for: .normal)
+        configuracion.image = UIImage(systemName: simbolo)
+        configuracion.imagePlacement = .top
+        configuracion.imagePadding = 10
+        configuracion.baseForegroundColor = verdeOscuro
+        configuracion.contentInsets = NSDirectionalEdgeInsets(
+            top: 16, leading: 10, bottom: 14, trailing: 10
+        )
+        configuracion.titleAlignment = .center
+        configuracion.background.backgroundColor = tarjeta
+        configuracion.background.cornerRadius = 18
+        configuracion.background.strokeColor = UIColor.separator.withAlphaComponent(0.14)
+        configuracion.background.strokeWidth = 1
+        boton.configuration = configuracion
+        boton.titleLabel?.font = .preferredFont(forTextStyle: .subheadline)
+        boton.titleLabel?.numberOfLines = 2
+        boton.titleLabel?.textAlignment = .center
+        boton.layer.shadowColor = UIColor.black.cgColor
+        boton.layer.shadowOpacity = 0.05
+        boton.layer.shadowRadius = 8
+        boton.layer.shadowOffset = CGSize(width: 0, height: 3)
+    }
+
     static func aplicarCampo(_ campo: UITextField) {
         campo.borderStyle = .none
         campo.backgroundColor = UIColor.secondarySystemBackground.withAlphaComponent(0.72)
@@ -95,12 +155,69 @@ enum EstiloFoodLink {
     }
 
     static func aplicarCard(_ vista: UIView) {
-        vista.backgroundColor = .secondarySystemGroupedBackground
-        vista.layer.cornerRadius = 16
+        vista.backgroundColor = tarjeta
+        vista.layer.cornerRadius = 18
         vista.layer.cornerCurve = .continuous
         vista.layer.borderWidth = 1
         vista.layer.borderColor = UIColor.separator.withAlphaComponent(0.18).cgColor
+        vista.layer.shadowColor = UIColor.black.cgColor
+        vista.layer.shadowOpacity = 0.055
+        vista.layer.shadowRadius = 9
+        vista.layer.shadowOffset = CGSize(width: 0, height: 3)
+        vista.layer.masksToBounds = false
+    }
+
+    static func aplicarSegmentos(_ control: UISegmentedControl) {
+        control.selectedSegmentTintColor = verde
+        control.backgroundColor = .secondarySystemGroupedBackground
+        control.setTitleTextAttributes([.foregroundColor: UIColor.secondaryLabel], for: .normal)
+        control.setTitleTextAttributes(
+            [.foregroundColor: UIColor.white, .font: UIFont.preferredFont(forTextStyle: .subheadline)],
+            for: .selected
+        )
+    }
+
+
+    static func crearIconoHero(_ simbolo: String) -> UIImageView {
+        let vista = UIImageView(image: UIImage(systemName: simbolo))
+        vista.contentMode = .scaleAspectFit
+        vista.tintColor = .white
+        vista.backgroundColor = UIColor.white.withAlphaComponent(0.16)
+        vista.layer.cornerRadius = 18
         vista.clipsToBounds = true
+        vista.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            vista.widthAnchor.constraint(equalToConstant: 48),
+            vista.heightAnchor.constraint(equalToConstant: 48)
+        ])
+        return vista
+    }
+
+    static func configurarBadge(_ etiqueta: UILabel, estado: EstadoSolicitud) {
+        etiqueta.font = .preferredFont(forTextStyle: .caption1)
+        etiqueta.textAlignment = .center
+        etiqueta.layer.cornerRadius = 9
+        etiqueta.clipsToBounds = true
+        etiqueta.textColor = colorEstado(estado)
+        etiqueta.backgroundColor = colorEstado(estado).withAlphaComponent(0.12)
+    }
+
+    static func colorEstado(_ estado: EstadoSolicitud) -> UIColor {
+        switch estado {
+        case .pendiente: return .systemOrange
+        case .aceptada: return verde
+        case .rechazada: return .systemRed
+        case .cancelada: return .systemGray
+        case .expirada: return .systemPurple
+        }
+    }
+
+    private static func iconoAcceso(titulo: String?) -> UIImage? {
+        let texto = titulo?.lowercased() ?? ""
+        if texto.contains("explorar") { return UIImage(systemName: "magnifyingglass") }
+        if texto.contains("publicar") { return UIImage(systemName: "plus.circle.fill") }
+        if texto.contains("solicitud") { return UIImage(systemName: "doc.text.fill") }
+        return nil
     }
 
     static func imagenPrincipal(de publicacion: PublicacionAlimento) -> UIImage {
@@ -251,8 +368,8 @@ final class DetalleSolicitudViewController: UIViewController {
         let etiqueta = UILabel()
         etiqueta.text = "  \(textoEstado(solicitud.estado))  "
         etiqueta.font = .preferredFont(forTextStyle: .headline)
-        etiqueta.textColor = EstiloFoodLink.verde
-        etiqueta.backgroundColor = EstiloFoodLink.verdeSuave
+        etiqueta.textColor = EstiloFoodLink.colorEstado(solicitud.estado)
+        etiqueta.backgroundColor = EstiloFoodLink.colorEstado(solicitud.estado).withAlphaComponent(0.12)
         etiqueta.layer.cornerRadius = 10
         etiqueta.clipsToBounds = true
         etiqueta.textAlignment = .center

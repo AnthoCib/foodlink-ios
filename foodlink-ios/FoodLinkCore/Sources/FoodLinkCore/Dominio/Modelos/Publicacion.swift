@@ -14,6 +14,20 @@ public struct CategoriaAlimento: Codable, Equatable, Identifiable {
     }
 }
 
+public struct UnidadMedida: Codable, Equatable, Identifiable {
+    public let id: UUID
+    public let codigo: String
+    public let nombre: String
+    public let tipo: String
+
+    public init(id: UUID, codigo: String, nombre: String, tipo: String) {
+        self.id = id
+        self.codigo = codigo
+        self.nombre = nombre
+        self.tipo = tipo
+    }
+}
+
 public struct PublicacionAlimento: Codable, Equatable, Identifiable {
     public let id: UUID
     public let titulo: String
@@ -115,9 +129,11 @@ public struct NuevaPublicacion: Equatable {
     public let categoriaId: UUID
     public let cantidad: Double
     public let unidad: String
+    public let unidadMedidaId: UUID?
     public let fechaVencimiento: Date
     public let fechaRecojo: Date
     public let direccion: String
+    public let distrito: String
     public let coordenada: Coordenada
     public let imagenes: [Data]
 
@@ -127,9 +143,11 @@ public struct NuevaPublicacion: Equatable {
         categoriaId: UUID,
         cantidad: Double,
         unidad: String,
+        unidadMedidaId: UUID? = nil,
         fechaVencimiento: Date,
         fechaRecojo: Date,
         direccion: String,
+        distrito: String = "Ventanilla",
         coordenada: Coordenada,
         imagenes: [Data]
     ) {
@@ -138,9 +156,11 @@ public struct NuevaPublicacion: Equatable {
         self.categoriaId = categoriaId
         self.cantidad = cantidad
         self.unidad = unidad
+        self.unidadMedidaId = unidadMedidaId
         self.fechaVencimiento = fechaVencimiento
         self.fechaRecojo = fechaRecojo
         self.direccion = direccion
+        self.distrito = distrito
         self.coordenada = coordenada
         self.imagenes = imagenes
     }
