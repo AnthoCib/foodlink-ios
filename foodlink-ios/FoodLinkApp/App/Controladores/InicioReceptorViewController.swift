@@ -163,7 +163,7 @@ final class InicioReceptorViewController: UIViewController {
     private func cargarSaludo() {
         let nombre = (try? AppDependencies.container.almacenSesion.obtener())?.usuario.nombre ?? ""
         let primerNombre = nombre.split(separator: " ").first.map(String.init) ?? ""
-        lblSaludo.text = primerNombre.isEmpty ? "Hola 👋" : "Hola, \(primerNombre) 👋"
+        lblSaludo.text = primerNombre.isEmpty ? "Hola" : "Hola, \(primerNombre)"
     }
 
     private func configurarBindings() {

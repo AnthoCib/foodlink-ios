@@ -1,5 +1,5 @@
 public enum RutasAPI {
-    // Cambia estas rutas si Swagger/OpenAPI usa nombres diferentes.
+    
     public static let iniciarSesion = "/api/v1/autenticacion/login"
     public static let categorias = "/api/v1/categorias"
     public static let unidadesMedida = "/api/v1/unidades-medida"
